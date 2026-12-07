@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model cities {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(100)
+  country_id Int
+  district   String    @db.VarChar(100)
+  population Int
+  is_capital Boolean   @default(false)
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+  countries  countries @relation(fields: [country_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_cities_country")
+
+  @@index([country_id], map: "idx_cities_country_id")
+  @@index([is_capital], map: "idx_cities_is_capital")
+}
+
+model countries {
+  id            Int      @id @default(autoincrement())
+  country_code  String   @db.VarChar(3)
+  name          String   @db.VarChar(100)
+  continent     String   @db.VarChar(50)
+  region        String   @db.VarChar(100)
+  surface_area  Decimal  @db.Decimal(12, 2)
+  population    BigInt
+  head_of_state String?  @db.VarChar(100)
+  created_at    DateTime @default(now()) @db.Timestamp(0)
+  cities        cities[]
+
+  @@index([country_code], map: "idx_countries_code")
+  @@index([continent], map: "idx_countries_continent")
+  @@index([name], map: "idx_countries_name")
+}

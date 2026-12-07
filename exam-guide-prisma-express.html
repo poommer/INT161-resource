@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>คู่มือเตรียมสอบ Prisma + Express + Zod</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f6f8;--sf:#fff;--ink:#17232e;--mute:#586a78;--ln:#d6dee4;--ac:#0b7a86;--soft:#dff1f3;--wn:#a86400;--wns:#fff1d6;--cd:#101c26;--ci:#d8e6ee;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1419;--sf:#16202a;--ink:#e6eef3;--mute:#93a5b2;--ln:#2a3845;--ac:#4cc3cf;--soft:#12313a;--wn:#f0b24a;--wns:#352a12;--cd:#0a1117}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:1.9rem;line-height:1.3;margin:0 0 8px}
+h2{font-size:1.4rem;margin:44px 0 8px;border-bottom:2px solid var(--ac);padding-bottom:4px}
+h3{font-size:1.05rem;margin:22px 0 4px}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+pre{position:relative;background:var(--cd);color:var(--ci);padding:14px 16px;border-radius:10px;overflow-x:auto;font:.82rem/1.6 ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0;font-size:inherit}
+.cp{position:absolute;top:6px;right:6px;font:.75rem system-ui;background:#ffffff22;color:#fff;border:0;border-radius:6px;padding:2px 9px;cursor:pointer}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px 18px;margin:12px 0}
+.wn{border-left:4px solid var(--wn);background:var(--wns);border-radius:0 10px 10px 0;padding:8px 16px;margin:10px 0}
+.wn b{color:var(--wn)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+nav a{background:var(--sf);border:1px solid var(--ln);border-radius:99px;padding:2px 14px;text-decoration:none;color:var(--ink);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--ln);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:var(--mute)}
+label.ck{display:block;padding:3px 0;cursor:pointer}
+input[type=search]{width:100%;font:inherit;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);box-sizing:border-box}
+details{background:var(--sf);border:1px solid var(--ln);border-radius:8px;margin:6px 0;padding:6px 14px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media print{nav,.cp,input[type=search]{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>คู่มือเตรียมสอบปฏิบัติ: Prisma + Express + Zod</h1>
+<p>หัวข้อสอบ: Pagination, Data Filtering, Relations, Input Validation, Exception Handler อ่านตามลำดับแล้วทำตามได้เลย คำศัพท์ที่ไม่เข้าใจให้ค้นในหมวด "คำศัพท์" (พิมพ์ค้นหาได้) ไฟล์นี้เปิดแบบออฟไลน์ได้และปุ่ม "คัดลอก" ใช้กับโค้ดทุกก้อน</p>
+<nav><a href="#flow">ภาพรวม</a><a href="#setup">เริ่มโปรเจกต์</a><a href="#pg">Pagination</a><a href="#fl">Filtering</a><a href="#rel">Relations</a><a href="#val">Validation</a><a href="#err">Exception</a><a href="#skel">โค้ดโครง</a><a href="#trap">กับดัก</a><a href="#test">ทดสอบ</a><a href="#fix">แก้ error</a><a href="#gl">คำศัพท์</a></nav>
+
+<h2 id="flow">1) ภาพรวม: request หนึ่งครั้งเดินทางอย่างไร</h2>
+<div class="box"><code>Client</code> → <code>app.js</code> → <code>route</code> → <code>validate (Zod)</code> → <code>handler</code> → <code>service</code> → <code>Prisma</code> → ฐานข้อมูล แล้วย้อนกลับเป็น <code>apiResponse</code> ถ้าขั้นไหนโยน error จะกระโดดไป <code>errorHandler</code></div>
+<ul>
+<li><b>route</b> = กำหนดว่า URL กับ method ไหนเรียกโค้ดอะไร (ไม่ควรมี logic ฐานข้อมูล)</li>
+<li><b>validate</b> = ตรวจและแปลงข้อมูลที่ผู้ใช้ส่งมา ถ้าผิดตอบ 400 ทันที ผ่านแล้วเก็บผลใน <code>res.locals.input</code></li>
+<li><b>service</b> = ที่คุยกับฐานข้อมูลผ่าน <code>prisma</code> เท่านั้น</li>
+<li><b>errorHandler</b> = จุดเดียวที่แปลง error ทุกชนิดเป็น JSON ผิดพลาด</li>
+</ul>
+
+<h2 id="setup">2) เริ่มโปรเจกต์ (ทำก่อนเขียนโค้ด)</h2>
+<ol>
+<li>ใส่ <code>DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME</code> ใน <code>.env</code> (ไฟล์ <code>prisma-client.js</code> อ่านชื่อเหล่านี้) และใส่ <code>DATABASE_URL="mysql://user:pass@host:3306/dbname"</code> สำหรับคำสั่ง Prisma</li>
+<li>ติดตั้ง: <code>npm install</code></li>
+<li>ดึงโครงสร้างจากฐานข้อมูลมาเป็น schema แล้วสร้าง client:</li>
+</ol>
+<pre><code>npx prisma db pull --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts</code></pre>
+<ol start="4"><li>เปิด <code>prisma/schema.prisma</code> จดชื่อโมเดลและชื่อฟิลด์จริง (ใช้ชื่อนี้ในโค้ด ห้ามเดา) ดูด้วยว่าตารางไหนมี <code>@relation</code> กับตารางไหน</li>
+<li>แก้ <code>app-for-6812346789.js</code> ให้ต่อ route และ error handler (ดูหัวข้อ 9)</li>
+<li>รัน <code>node src/app-for-6812346789.js</code> แล้วลองเรียก endpoint ว่าตอบได้ก่อนทำอย่างอื่น</li></ol>
+
+<h2 id="pg">3) Pagination (การแบ่งหน้า)</h2>
+<p>ผู้ใช้ขอข้อมูลทีละส่วน แทนที่จะส่งทั้งตาราง ใช้ 2 ค่า: <b>page</b> (หน้าที่เท่าไร เริ่มที่ 1) และ <b>limit/size</b> (กี่รายการต่อหน้า)</p>
+<pre><code>skip = (page - 1) * limit      // ข้ามกี่แถว
+take = limit                   // เอากี่แถว
+totalPages = Math.ceil(totalItems / limit)
+hasNextPage = page &lt; totalPages
+hasPrevPage = page &gt; 1</code></pre>
+<div class="box"><b>ตัวอย่าง:</b> มี 47 รายการ, limit=10, page=3 → skip=20, take=10 (ได้รายการที่ 21–30), totalPages=ceil(4.7)=5, hasNextPage=true (3&lt;5), hasPrevPage=true</div>
+<p>ต้องนับ <code>count</code> ด้วย <b>เงื่อนไข where เดียวกัน</b> กับ findMany ไม่งั้นจำนวนรวมจะผิดเมื่อมีตัวกรอง และรันสองคำสั่งใน <code>$transaction</code> เพื่อให้ตัวเลขสอดคล้องกัน</p>
+<p>ใน Zod ใช้ <code>...paginationFields</code> (มีให้ใน <code>common-schema.js</code>): <code>page</code> เริ่มต้น 1, <code>limit</code> เริ่มต้น 10 สูงสุด 50 ถ้าโจทย์ใช้ชื่ออื่น เช่น <code>size</code> ให้เปลี่ยนชื่อ key ตามโจทย์</p>
+
+<h2 id="fl">4) Data Filtering (การกรอง)</h2>
+<p>รับตัวกรองจาก query string (<code>?name=ab&amp;minPrice=100&amp;maxPrice=500</code>) แล้วสร้าง object <code>where</code> ทีละเงื่อนไข เงื่อนไขไหนไม่ได้ส่งมาก็ไม่ต้องใส่</p>
+<table>
+<tr><th>ต้องการ</th><th>เขียนใน where</th></tr>
+<tr><td>ตรงเป๊ะ</td><td><code>where.brandId = brandId</code></td></tr>
+<tr><td>มีคำนี้อยู่ข้างใน (LIKE %x%)</td><td><code>where.name = {contains: name}</code></td></tr>
+<tr><td>ขึ้นต้นด้วย / ลงท้ายด้วย</td><td><code>{startsWith: x}</code> / <code>{endsWith: x}</code></td></tr>
+<tr><td>ช่วงตัวเลขหรือวันที่</td><td><code>where.price = {gte: min, lte: max}</code></td></tr>
+<tr><td>มากกว่า / น้อยกว่า (ไม่รวมค่า)</td><td><code>{gt: x}</code> / <code>{lt: x}</code></td></tr>
+<tr><td>เป็นหนึ่งในรายการ</td><td><code>{in: ['A','B']}</code></td></tr>
+<tr><td>ไม่เท่ากับ</td><td><code>{not: x}</code></td></tr>
+<tr><td>หลายเงื่อนไขเป็น "หรือ"</td><td><code>where.OR = [{name:{contains:q}}, {sku:{contains:q}}]</code></td></tr>
+<tr><td>ฟิลด์ที่เป็น null</td><td><code>{equals: null}</code> หรือ <code>where.website = null</code></td></tr>
+</table>
+<p>เงื่อนไขหลายตัวที่อยู่ใน <code>where</code> เดียวกันจะถูกรวมแบบ "และ" (AND) อัตโนมัติ</p>
+
+<h2 id="rel">5) Relations (ความสัมพันธ์ระหว่างตาราง)</h2>
+<p><b>1-N</b>: แบรนด์ 1 แบรนด์มีสินค้าหลายชิ้น ตารางสินค้าเก็บ <code>brandId</code> (foreign key) ชี้ไปหาแบรนด์ ใน schema ฝั่งสินค้ามี <code>brand brands @relation(...)</code> และฝั่งแบรนด์มี <code>products products[]</code></p>
+<pre><code>// ดึงสินค้าพร้อมชื่อแบรนด์ (เหมือน JOIN)
+prisma.products.findMany({ include: { brand: { select: { name: true } } } })
+
+// เลือกเฉพาะบางฟิลด์ (select) แล้วซ้อนความสัมพันธ์ในนั้น
+prisma.products.findMany({ select: { sku: true, price: true, brand: { select: { name: true } } } })
+
+// กรองด้วยฟิลด์ของตารางที่เกี่ยวข้อง (สินค้าของแบรนด์ที่มาจากญี่ปุ่น)
+prisma.products.findMany({ where: { brand: { countryOfOrigin: 'Japan' } } })
+
+// จากฝั่งแบรนด์: นับจำนวนสินค้า
+prisma.brands.findMany({ include: { _count: { select: { products: true } } } })</code></pre>
+<div class="wn"><b>กฎ:</b> <code>select</code> กับ <code>include</code> ใส่ในระดับเดียวกันพร้อมกันไม่ได้ ถ้าใช้ select ให้ซ้อน relation ใน select เลย ชื่อ relation ต้องตรงกับใน <code>schema.prisma</code> ที่ได้จาก db pull</div>
+<p>เมื่อสร้างหรือลบ ถ้าอ้างถึง foreign key ที่ไม่มีอยู่ (สร้าง) หรือยังมีลูกอ้างอิงอยู่ (ลบแม่) Prisma โยน <code>P2003</code> → ตอบ 409 ผ่าน errorHandler</p>
+
+<h2 id="val">6) Input Validation ด้วย Zod</h2>
+<p>ข้อมูลที่ผู้ใช้ส่งมาเชื่อถือไม่ได้ จึงตรวจ 3 ที่: <b>body</b> (JSON ที่ส่งมา), <b>params</b> (<code>/:id</code> ใน URL), <b>query</b> (<code>?a=1</code>) ข้อควรรู้: <b>params และ query เป็น string เสมอ</b> ต้องแปลงชนิดเอง</p>
+<table>
+<tr><th>ต้องการ</th><th>เขียนแบบ</th></tr>
+<tr><td>ข้อความไม่ว่าง ยาวไม่เกิน N</td><td><code>text(N)</code> (ตัดช่องว่างหัวท้ายให้ด้วย)</td></tr>
+<tr><td>id (BigInt)</td><td><code>idSchema</code>, ใช้ใน URL: <code>idParamsSchema</code></td></tr>
+<tr><td>ราคา 2 ทศนิยม</td><td><code>priceSchema</code></td></tr>
+<tr><td>วันที่ YYYY-MM-DD</td><td><code>dateSchema</code></td></tr>
+<tr><td>รหัส 3 ตัวพิมพ์ใหญ่ (เช่น THB)</td><td><code>capitalText</code></td></tr>
+<tr><td>เลือกได้เฉพาะค่าที่กำหนด</td><td><code>z.enum(['NEW','USED'])</code></td></tr>
+<tr><td>อีเมล</td><td><code>z.email()</code></td></tr>
+<tr><td>จำนวนเต็ม ≥ 0 จาก body</td><td><code>z.number().int().min(0)</code></td></tr>
+<tr><td>true/false จาก query</td><td><code>booleanQuery</code></td></tr>
+<tr><td>ไม่ส่งก็ได้</td><td><code>.optional()</code></td></tr>
+<tr><td>ส่งเป็น null ได้</td><td><code>.nullable()</code></td></tr>
+<tr><td>ไม่ส่งให้ใช้ค่านี้</td><td><code>.default(10)</code></td></tr>
+<tr><td>ห้ามมี field เกินที่กำหนด</td><td><code>z.strictObject({...})</code></td></tr>
+<tr><td>แก้ได้บางฟิลด์ (ต้องมีอย่างน้อย 1)</td><td><code>nonEmptyPatch(createSchema)</code></td></tr>
+<tr><td>กฎที่ดูหลายฟิลด์พร้อมกัน</td><td><code>.refine(q =&gt; ..., {message:'...', path:['ชื่อฟิลด์']})</code></td></tr>
+<tr><td>แปลงค่าหลังตรวจผ่าน</td><td><code>.transform(v =&gt; ...)</code></td></tr>
+</table>
+<pre><code>// ใช้ใน route: ตรวจก่อนเข้า handler
+router.get('/', validate({ query: productQuerySchema }), handler)
+router.put('/:id', validate({ params: idParamsSchema, body: productUpdateSchema }), handler)
+
+// ใน handler ใช้ค่าที่ "ผ่านการตรวจและแปลงแล้ว" เท่านั้น
+const { page, limit } = res.locals.input.query
+const id = res.locals.input.params.id   // เป็น BigInt แล้ว</code></pre>
+<p>ถ้าตรวจไม่ผ่าน <code>validate</code> ตอบ 400 รูปแบบ <code>{success:false, code:'VALIDATION_FAILED', errors:[{field, message}]}</code> และ handler จะไม่ถูกเรียก</p>
+<p>ชุดตัวกรอง + pagination ในเทมเพลตต้องเติม <code>...paginationFields</code> ลงใน <code>productQuerySchema</code> เอง:</p>
+<pre><code>export const productQuerySchema = z.strictObject({
+    brandId: idSchema.optional(),
+    name: text(50, 4).optional(),
+    color: text(30).optional(),
+    minPrice: priceSchema.optional(),
+    maxPrice: priceSchema.optional(),
+    ...paginationFields,          // เพิ่มบรรทัดนี้
+})</code></pre>
+
+<h2 id="err">7) Exception Handler (ตัวจัดการข้อผิดพลาด)</h2>
+<p><b>แนวคิด:</b> ใครเจอปัญหาก็แค่ <code>throw</code> แล้ว errorHandler ตัวเดียวแปลงเป็น response รูปแบบเดียวกัน Express 5 ส่ง error จากฟังก์ชัน <code>async</code> ไปให้อัตโนมัติ จึงไม่ต้องเขียน try/catch ใน route</p>
+<table>
+<tr><th>เหตุการณ์</th><th>มาจาก</th><th>ตอบ</th></tr>
+<tr><td>ข้อมูลที่ส่งมาผิดรูปแบบ</td><td><code>validate</code></td><td>400 VALIDATION_FAILED</td></tr>
+<tr><td>ไม่พบข้อมูล (ดึงรายการเดียว)</td><td><code>throw new AppError(404, 'ข้อความ')</code></td><td>404 NOT_FOUND</td></tr>
+<tr><td>แก้หรือลบ id ที่ไม่มี</td><td>Prisma <code>P2025</code></td><td>404 NOT_FOUND</td></tr>
+<tr><td>ค่า unique ซ้ำ (sku, name)</td><td>Prisma <code>P2002</code></td><td>409 UNIQUE_CONFLICT</td></tr>
+<tr><td>foreign key ผิดหรือมีลูกอ้างอิงอยู่</td><td>Prisma <code>P2003</code></td><td>409 RELATION_CONFLICT</td></tr>
+<tr><td>อย่างอื่นที่ไม่คาดคิด</td><td>ทุกที่</td><td>500 INTERNAL_SERVER_ERROR</td></tr>
+</table>
+<p>ถ้าโจทย์ให้เพิ่มกรณีใหม่ ให้เพิ่มลงในตารางแปลงใน <code>error-handler.js</code> เช่น <code>P2000: [400, 'VALUE_TOO_LONG']</code> หรือสร้าง <code>AppError</code> ด้วยรหัสที่ต้องการ (<code>new AppError(403, '...')</code>)</p>
+<div class="wn"><b>อย่าลืม:</b> ต้องมี <code>app.use(errorHandler)</code> <b>หลัง</b> <code>app.use(route)</code> ทุกตัว ถ้าไม่มี error ทั้งหมดจะกลายเป็นหน้า HTML ของ Express ไม่ใช่ JSON</div>
+
+<h2 id="skel">8) โค้ดโครง (คัดลอกแล้วเปลี่ยน <code>xxx</code> และชื่อฟิลด์)</h2>
+<h3>service</h3>
+<pre><code>import {prisma} from '../configs/prisma-client.js'
+import {AppError} from '../middlewares/error-handler.js'
+
+export async function getAllObjects(query) {
+  const {page, limit, name, brandId, minPrice, maxPrice} = query
+  const where = {}
+  if (name !== undefined) where.name = {contains: name}
+  if (brandId !== undefined) where.brandId = brandId
+  if (minPrice !== undefined &amp;&amp; maxPrice !== undefined)
+    where.price = {gte: minPrice, lte: maxPrice}
+
+  const [rows, totalItems] = await prisma.$transaction([
+    prisma.xxx.findMany({
+      where,
+      include: {brand: {select: {name: true}}},
+      skip: (page - 1) * limit, take: limit,
+      orderBy: {id: 'asc'},
+    }),
+    prisma.xxx.count({where}),
+  ])
+  return [rows, totalItems]
+}
+
+export async function getObject(id) {
+  const row = await prisma.xxx.findUnique({where: {id}, include: {brand: true}})
+  if (row == null) throw new AppError(404, 'No xxx found with id ' + id)
+  return row
+}
+export const createObject = data => prisma.xxx.create({data})
+export const updateObject = (id, data) => prisma.xxx.update({where: {id}, data})
+export const removeObject = id => prisma.xxx.delete({where: {id}})</code></pre>
+<h3>route</h3>
+<pre><code>import express from 'express'
+import * as service from '../services/example-service.js'
+import {validate} from '../middlewares/validate.js'
+import {idParamsSchema} from '../schemas/common-schema.js'
+import {productCreateSchema, productUpdateSchema, productQuerySchema} from '../schemas/sample-zod-schema.js'
+import {apiResponse} from './api-response.js'
+
+const router = express.Router()
+
+router.get('/', validate({query: productQuerySchema}), async (req, res) =&gt; {
+  const q = res.locals.input.query
+  const [rows, totalItems] = await service.getAllObjects(q)
+  return apiResponse(res, rows, {page: q.page, size: q.limit, totalItems})
+})
+router.get('/:id', validate({params: idParamsSchema}), async (req, res) =&gt; {
+  return apiResponse(res, await service.getObject(res.locals.input.params.id))
+})
+router.post('/', validate({body: productCreateSchema}), async (req, res) =&gt; {
+  return apiResponse(res, await service.createObject(res.locals.input.body), null, 201)
+})
+router.put('/:id', validate({params: idParamsSchema, body: productUpdateSchema}), async (req, res) =&gt; {
+  const {params, body} = res.locals.input
+  return apiResponse(res, await service.updateObject(params.id, body))
+})
+router.delete('/:id', validate({params: idParamsSchema}), async (req, res) =&gt; {
+  await service.removeObject(res.locals.input.params.id)
+  res.status(204).end()
+})
+export default router</code></pre>
+<h3>app (เพิ่มในไฟล์ app-for-6812346789.js)</h3>
+<pre><code>import route from './routes/sample-route.js'
+import {errorHandler} from './middlewares/error-handler.js'
+
+app.use('/api/products', route)   // ใช้ path ตามโจทย์
+app.use(errorHandler)             // ต้องอยู่หลัง route ทั้งหมด และก่อน/หลัง listen ก็ได้</code></pre>
+
+<h2 id="trap">9) กับดักในเทมเพลต (ต้องแก้หรือระวัง)</h2>
+<div class="wn"><b>1. ชื่อ size กับ limit ไม่ตรงกัน:</b> <code>api-response.js</code> อ่าน <code>{size, page, totalItems}</code> แต่ schema ให้ <code>limit</code> ถ้าส่ง limit ตรง ๆ จะได้ totalPages = NaN ให้ส่ง <code>size: limit</code> เหมือนโค้ดโครงข้างบน หรือแก้ไฟล์ให้ใช้ชื่อเดียวกัน (ยึดชื่อตามโจทย์)</div>
+<div class="wn"><b>2. hasNextPage กลับด้าน:</b> ในเทมเพลตเขียน <code>page &gt;= totalPages</code> ที่ถูกคือ <code>page &lt; totalPages</code></div>
+<div class="wn"><b>3. query schema ไม่มี pagination:</b> ต้องเติม <code>...paginationFields</code> เอง (ดูหัวข้อ 6)</div>
+<div class="wn"><b>4. schema.prisma ว่าง และ prisma-client.js ใช้ค่าตัวอย่าง:</b> ต้อง db pull และใส่ DB_* ใน .env (หัวข้อ 2)</div>
+<div class="wn"><b>5. app ยังไม่ต่อ route/errorHandler</b> (หัวข้อ 8)</div>
+<div class="wn"><b>6. ชื่อ field ต้องตรง schema.prisma:</b> ในไฟล์ตัวอย่างใช้ชื่อสินค้า (products, brandId) ให้เปลี่ยนเป็นตารางของข้อสอบ และ id ที่เป็น BigInt ต้องผ่าน <code>idSchema</code> เสมอ</div>
+<p>ข้อควรจำ: รูปแบบ response, ชื่อ query, status code และข้อความ error ให้เป็นไปตามโจทย์ทุกตัวอักษร ถ้าโจทย์ขัดกับเทมเพลตให้ทำตามโจทย์</p>
+
+<h2 id="test">10) ทดสอบ (ใช้ curl หรือ Postman)</h2>
+<pre><code>curl "localhost:3000/api/products"                              # 200 ปกติ
+curl "localhost:3000/api/products?page=2&amp;limit=5"               # แบ่งหน้า
+curl "localhost:3000/api/products?name=abcd&amp;minPrice=100&amp;maxPrice=500"   # กรอง
+curl "localhost:3000/api/products?page=0"                       # ต้อง 400
+curl "localhost:3000/api/products?foo=1"                        # ต้อง 400 (strictObject)
+curl localhost:3000/api/products/999999                         # ต้อง 404
+curl -X POST -H "Content-Type: application/json" -d '{"sku":"X1"}' localhost:3000/api/products   # ขาดฟิลด์ → 400
+curl -X POST -H "Content-Type: application/json" -d '{...sku ซ้ำ...}' localhost:3000/api/products # ต้อง 409
+curl -X DELETE localhost:3000/api/products/999999               # ต้อง 404</code></pre>
+<p><label class="ck"><input type="checkbox"> ตอบ 200/201 ตรงรูปแบบ</label>
+<label class="ck"><input type="checkbox"> ข้อมูลผิดรูปแบบได้ 400</label>
+<label class="ck"><input type="checkbox"> ไม่พบข้อมูลได้ 404</label>
+<label class="ck"><input type="checkbox"> ค่าซ้ำหรือ foreign key ผิดได้ 409</label>
+<label class="ck"><input type="checkbox"> pagination: total, totalPages, hasNextPage ถูกต้อง</label>
+<label class="ck"><input type="checkbox"> เมื่อมีตัวกรอง จำนวนรวมนับตามตัวกรอง</label>
+<label class="ck"><input type="checkbox"> ไม่มีรหัสผ่านหรือ .env ฝังในโค้ดที่ส่ง</label></p>
+
+<h2 id="fix">11) เจอ error แบบนี้ ให้ดูที่ไหน</h2>
+<table>
+<tr><th>อาการ</th><th>สาเหตุที่พบบ่อย</th></tr>
+<tr><td>Cannot find module .../generated/prisma/client.ts</td><td>ยังไม่ได้รัน <code>prisma generate</code></td></tr>
+<tr><td>Access denied / ECONNREFUSED / Unknown database</td><td>ค่า DB_* ใน .env ผิด หรือ DB ไม่เปิด</td></tr>
+<tr><td>Unknown argument / Unknown field</td><td>ชื่อฟิลด์หรือ relation ไม่ตรง schema.prisma</td></tr>
+<tr><td>Expected BigInt, provided String</td><td>ส่ง id จาก URL ตรง ๆ ต้องผ่าน <code>idParamsSchema</code></td></tr>
+<tr><td>Do not know how to serialize a BigInt</td><td>ไม่ได้ตั้ง json replacer หรือส่งข้อมูลผ่านทางอื่นที่ไม่ใช่ <code>res.json</code></td></tr>
+<tr><td>ตอบ 500 ทั้งที่ควรเป็น 404/409</td><td>ลืม <code>app.use(errorHandler)</code> หรือรหัส error ไม่อยู่ในตารางแปลง</td></tr>
+<tr><td>400 เมื่อส่ง ?page=2</td><td>query schema เป็น strictObject แต่ไม่มี <code>...paginationFields</code></td></tr>
+<tr><td>request ค้างไม่ตอบ</td><td>middleware ลืมเรียก <code>next()</code> หรือ handler ไม่ได้ส่ง response</td></tr>
+<tr><td>totalPages เป็น NaN</td><td>ส่ง <code>limit</code> แต่ api-response อ่าน <code>size</code></td></tr>
+</table>
+
+<h2 id="gl">12) คำศัพท์ (พิมพ์ค้นหาได้)</h2>
+<input type="search" id="q" placeholder="ค้นหาคำศัพท์ เช่น pipe, include, 409" aria-label="ค้นหาคำศัพท์">
+<div id="gl-list"></div>
+</main>
+<script>
+const G=[
+["REST API","ระบบที่ให้โปรแกรมอื่นเรียกใช้ผ่าน URL และ HTTP method (GET ดู, POST สร้าง, PUT แก้, DELETE ลบ) แล้วตอบเป็น JSON"],
+["endpoint","URL หนึ่งเส้นพร้อม method หนึ่งแบบ เช่น GET /products/5"],
+["route / router","ตัวที่จับคู่ URL กับฟังก์ชันที่จะทำงาน router คือกลุ่มของ route ที่แยกเป็นไฟล์"],
+["middleware","ฟังก์ชันที่คั่นกลางระหว่าง request กับ handler ต้องเรียก next() เพื่อส่งต่อ หรือตอบเองเพื่อหยุด เช่น validate"],
+["handler","ฟังก์ชันสุดท้ายที่ประมวลผล request และตอบกลับ (ฟังก์ชัน async (req,res) ใน route)"],
+["service","ไฟล์ที่รวมโค้ดคุยกับฐานข้อมูล แยกออกจาก route เพื่อให้อ่านง่ายและใช้ซ้ำได้"],
+["req / res","req คือคำขอที่เข้ามา (req.params, req.query, req.body) res คือคำตอบที่จะส่งกลับ (res.status().json())"],
+["params","ค่าที่อยู่ใน path เช่น /products/:id ได้ req.params.id เป็น string เสมอ"],
+["query string","ค่าหลังเครื่องหมาย ? ใน URL เช่น ?page=2&limit=5 เป็น string เสมอ"],
+["body","ข้อมูล JSON ที่ส่งมากับ POST/PUT ต้องมี express.json() ถึงจะอ่านได้ และต้องส่ง Content-Type: application/json"],
+["res.locals.input","ที่ที่ validate เก็บข้อมูลที่ตรวจผ่านและแปลงชนิดแล้ว ให้ handler อ่านจากตรงนี้ ไม่อ่านจาก req โดยตรง"],
+["async / await","เขียนโค้ดที่ต้องรอ (เช่นรอฐานข้อมูล) ให้อ่านเหมือนโค้ดปกติ await หยุดรอผลก่อนทำบรรทัดถัดไป"],
+["ESM (import/export)","ระบบโมดูลของ JavaScript แบบใหม่ ต้องมี \"type\":\"module\" และใส่นามสกุล .js ตอน import"],
+["ORM / Prisma","เครื่องมือที่ให้เรียกใช้ฐานข้อมูลผ่านโค้ด JavaScript (prisma.products.findMany) แทนการเขียน SQL เอง"],
+["schema.prisma","ไฟล์บอก Prisma ว่ามีตารางอะไร ฟิลด์อะไร และสัมพันธ์กันอย่างไร"],
+["db pull","คำสั่งอ่านโครงสร้างจริงจากฐานข้อมูลแล้วเขียนลง schema.prisma"],
+["prisma generate","คำสั่งสร้างโค้ด Prisma Client จาก schema.prisma ต้องรันทุกครั้งที่ schema เปลี่ยน"],
+["driver adapter","ตัวเชื่อมที่ Prisma 7 ใช้คุยกับฐานข้อมูลจริง (ที่นี่คือ PrismaMariaDb)"],
+["singleton","สร้างอ็อบเจกต์ตัวเดียวแล้วใช้ร่วมกันทั้งแอป เช่น prisma client ใน prisma-client.js"],
+["findMany / findUnique","findMany ดึงหลายแถว (คืน array) findUnique ดึงแถวเดียวด้วยค่า unique เช่น id (ไม่พบคืน null)"],
+["create / update / delete","สร้าง แก้ ลบ ตามลำดับ update และ delete ถ้าไม่พบแถวจะโยน P2025"],
+["count","นับจำนวนแถวที่ตรงกับ where ใช้หาจำนวนรวมสำหรับ pagination"],
+["where","เงื่อนไขกรองแถว เช่น {price: {gte: 100}}"],
+["contains","ค้นว่ามีข้อความนี้อยู่ข้างใน (เทียบเท่า SQL LIKE '%x%') ใน MySQL ปกติไม่สนตัวพิมพ์เล็กใหญ่"],
+["gte / lte / gt / lt","มากกว่าหรือเท่ากับ / น้อยกว่าหรือเท่ากับ / มากกว่า / น้อยกว่า"],
+["select","เลือกเฉพาะฟิลด์ที่ต้องการให้ตอบกลับ ลดข้อมูลที่ไม่จำเป็น"],
+["include","ดึงข้อมูลตารางที่เกี่ยวข้องมาด้วยทั้งหมดของฟิลด์ตัวเอง + relation ที่ระบุ"],
+["skip / take","skip = ข้ามกี่แถว take = เอากี่แถว ใช้ทำ pagination"],
+["orderBy","เรียงลำดับผลลัพธ์ เช่น {id:'asc'} น้อยไปมาก, 'desc' มากไปน้อย ควรเรียงเสมอเมื่อแบ่งหน้า ไม่งั้นลำดับอาจไม่คงที่"],
+["$transaction","รันหลายคำสั่งฐานข้อมูลเป็นชุดเดียวกัน ที่นี่ใช้ดึงรายการและนับรวมพร้อมกัน"],
+["pagination","การแบ่งข้อมูลเป็นหน้า ๆ ด้วย page และ limit/size"],
+["totalItems / totalPages","จำนวนรายการทั้งหมดที่ตรงเงื่อนไข / จำนวนหน้าทั้งหมด = ปัดขึ้น(totalItems ÷ limit)"],
+["relation / foreign key","ความสัมพันธ์ระหว่างตาราง foreign key คือคอลัมน์ที่เก็บ id ของอีกตาราง (เช่น brandId)"],
+["1-N (one-to-many)","แถวหนึ่งของตาราง A สัมพันธ์กับหลายแถวของตาราง B เช่น 1 แบรนด์มีหลายสินค้า"],
+["@map","ใน schema.prisma ตั้งชื่อฟิลด์ใน JS ให้ต่างจากชื่อคอลัมน์จริง (เช่น brandId ↔ brand_id)"],
+["BigInt","ตัวเลขจำนวนเต็มขนาดใหญ่ JSON ไม่รองรับ จึงต้องแปลงเป็น string ตอนตอบ (json replacer) และแปลง id จากผู้ใช้เป็น BigInt ก่อนส่งให้ Prisma"],
+["Decimal","ชนิดตัวเลขทศนิยมแม่นยำ ใช้กับราคา Prisma ตอบกลับเป็น string ใน JSON"],
+["json replacer","ตัวตั้งค่าใน app.js ที่แปลง BigInt เป็น string ให้ทุกครั้งที่ res.json ทำงาน"],
+["validation","การตรวจว่าข้อมูลที่ส่งมาถูกรูปแบบก่อนนำไปใช้"],
+["Zod","ไลบรารีที่เขียนกฎตรวจข้อมูลเป็น schema แล้วตรวจให้"],
+["schema (Zod)","ชุดกฎของข้อมูลหนึ่งก้อน เช่น productCreateSchema (คนละอย่างกับ schema.prisma)"],
+["safeParse","ตรวจข้อมูลโดยไม่โยน error แต่คืน {success, data หรือ error}"],
+["strictObject","object ที่ไม่ยอมให้มี key เกินที่ประกาศ"],
+["optional / nullable / default","optional = ไม่ส่งก็ได้ (undefined) nullable = ส่ง null ได้ default = ไม่ส่งให้ใช้ค่านี้"],
+["transform","แปลงค่าหลังตรวจผ่าน เช่น string '5' → Number 5"],
+["pipe","ส่งผลลัพธ์ของ schema หนึ่งไปตรวจต่อด้วยอีก schema เช่น string→ตัวเลข แล้วตรวจช่วงตัวเลข"],
+["refine","เพิ่มกฎของเราเอง เช่น ต้องส่ง minPrice กับ maxPrice คู่กัน"],
+["partial / nonEmptyPatch","partial ทำให้ทุกฟิลด์ไม่บังคับ nonEmptyPatch เพิ่มกฎว่าต้องส่งอย่างน้อย 1 ฟิลด์ ใช้กับการแก้บางส่วน"],
+["regex","รูปแบบข้อความที่ใช้ตรวจ เช่น /^[A-Z]{3}$/ = ตัวพิมพ์ใหญ่ 3 ตัวพอดี"],
+["exception / error handler","exception คือข้อผิดพลาดที่ถูกโยน (throw) error handler คือฟังก์ชัน 4 พารามิเตอร์ (err,req,res,next) ที่ Express เรียกเมื่อมี error"],
+["throw","โยน error ให้โค้ดหยุดทำงานตรงนั้นและกระโดดไปหา error handler"],
+["AppError","คลาส error ที่เราสร้างเอง พก statusCode ไปด้วย เช่น new AppError(404,'ไม่พบ')"],
+["P2002 / P2003 / P2025","รหัส error ของ Prisma: P2002 ค่า unique ซ้ำ, P2003 foreign key ผิด, P2025 ไม่พบแถวที่จะแก้/ลบ"],
+["HTTP status code","200 OK, 201 Created (สร้างสำเร็จ), 204 No Content (ลบสำเร็จ ไม่มี body), 400 Bad Request (ข้อมูลผิด), 404 Not Found, 409 Conflict (ชนกับข้อมูลเดิม), 500 Server Error"],
+["200 / 201 / 204","ตอบสำเร็จ / สร้างสำเร็จ / สำเร็จแต่ไม่มีข้อมูลตอบกลับ"],
+["400 / 404 / 409 / 500","ข้อมูลผิด / ไม่พบ / ชนกับข้อมูลเดิมหรือความสัมพันธ์ / ความผิดพลาดฝั่งเซิร์ฟเวอร์"],
+["apiResponse","ฟังก์ชันช่วยห่อ response สำเร็จให้รูปแบบเหมือนกันทุก endpoint (มีแบบมี pagination)"],
+["dotenv / .env","ไฟล์เก็บค่าตั้งค่าลับ เช่น รหัสผ่านฐานข้อมูล โหลดเข้า process.env ด้วย dotenv"],
+["curl / Postman","เครื่องมือยิง request ไปทดสอบ API ด้วยตัวเอง"]
+];
+const gl=document.getElementById('gl-list'),q=document.getElementById('q');
+function draw(){const t=q.value.trim().toLowerCase();gl.innerHTML='';G.filter(([a,b])=>!t||(a+b).toLowerCase().includes(t)).forEach(([a,b])=>{const d=document.createElement('details');const s=document.createElement('summary');s.textContent=a;const p=document.createElement('p');p.textContent=b;d.append(s,p);if(t)d.open=true;gl.append(d)});if(!gl.children.length)gl.textContent='ไม่พบคำที่ค้นหา'}
+q.oninput=draw;draw();
+document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='คัดลอก';b.onclick=()=>{navigator.clipboard.writeText(p.innerText.replace(/^คัดลอก\s*/,'')).then(()=>{b.textContent='คัดลอกแล้ว';setTimeout(()=>b.textContent='คัดลอก',1200)}).catch(()=>{b.textContent='ใช้ Ctrl+C'})};p.append(b)});
+</script>
+</body>
+</html>

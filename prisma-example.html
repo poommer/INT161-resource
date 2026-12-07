@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>อธิบายโครงสร้างและโค้ด prisma-example</title>
+<meta name="claude:search" content="เว็บอธิบายโครงสร้างและโค้ดของโปรเจกต์ REST API ชื่อ prisma-example ที่ใช้ Express 5, Prisma 7, Zod และ MariaDB มีแผนผังไฟล์แบบกดดูได้ ลำดับการทำงานของ request แบบทีละขั้น ตารางสรุป API และข้อสังเกตเรื่องบั๊กกับความปลอดภัย คล้ายเอกสารสอนโค้ด">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5f7;--surface:#fff;--ink:#16222c;--mute:#5a6b78;--line:#d5dde3;--acc:#0b7a86;--acc-soft:#dff1f3;--warn:#a86400;--warn-soft:#fff1d6;--code:#101c26;--codeink:#d8e6ee;--r:10px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1419;--surface:#16202a;--ink:#e6eef3;--mute:#93a5b2;--line:#2a3845;--acc:#4cc3cf;--acc-soft:#12313a;--warn:#f0b24a;--warn-soft:#352a12;--code:#0a1117}}
+:root[data-theme="dark"]{--bg:#0e1419;--surface:#16202a;--ink:#e6eef3;--mute:#93a5b2;--line:#2a3845;--acc:#4cc3cf;--acc-soft:#12313a;--warn:#f0b24a;--warn-soft:#352a12;--code:#0a1117}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 "IBM Plex Sans Thai",system-ui,sans-serif}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{background:var(--acc-soft);padding:1px 6px;border-radius:5px;font-size:.88em}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1180px;margin:0 auto}
+nav{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:100vh;padding:28px 18px;border-right:1px solid var(--line);overflow:auto}
+nav b{display:block;font-size:1.05rem;margin-bottom:14px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:5px 10px;border-radius:7px;font-size:.92rem}
+nav a:hover,nav a:focus-visible{background:var(--acc-soft);color:var(--ink);outline:none}
+nav button{margin-top:14px;font:inherit;font-size:.85rem;background:none;border:1px solid var(--line);color:var(--mute);border-radius:7px;padding:4px 10px;cursor:pointer}
+main{padding:40px clamp(18px,4vw,48px) 90px;min-width:0}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.25;margin:0 0 12px;font-weight:600}
+h2{font-size:1.5rem;margin:56px 0 10px;font-weight:600;border-bottom:2px solid var(--acc);padding-bottom:6px;display:inline-block}
+h3{font-size:1.1rem;margin:28px 0 6px}
+p,li{max-width:74ch}
+.lead{font-size:1.1rem;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 14px;font-size:.88rem}
+.chip b{color:var(--acc)}
+pre{background:var(--code);color:var(--codeink);padding:16px 18px;border-radius:var(--r);overflow-x:auto;font-size:.82rem;line-height:1.65;margin:12px 0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px}
+.split{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
+.tree{font-family:"JetBrains Mono",monospace;font-size:.85rem;line-height:1.9}
+.tree .d{color:var(--mute);margin-top:6px}
+.tree button{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;color:var(--ink);padding:0 8px;border-radius:6px;cursor:pointer}
+.tree button:hover{background:var(--acc-soft)}
+.tree button[aria-pressed=true]{background:var(--acc);color:#fff}
+.i1{padding-left:14px!important}.i2{padding-left:28px!important}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.steps button{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 12px;border-radius:8px;cursor:pointer}
+.steps button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:4px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .35s}
+table{border-collapse:collapse;width:100%;font-size:.9rem;display:block;overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.issue{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:0 var(--r) var(--r) 0;padding:10px 18px;margin:12px 0}
+.issue b{color:var(--warn)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:820px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px;padding:14px 18px}nav b{width:100%;margin:0}.split{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="สารบัญ">
+<b>prisma-example</b>
+<a href="#overview">ภาพรวม</a><a href="#tree">โครงสร้างไฟล์</a><a href="#db">ฐานข้อมูล</a><a href="#flow">ลำดับการทำงาน</a><a href="#layers">โค้ดแต่ละชั้น</a><a href="#lines">ทีละบรรทัด</a><a href="#api">ตาราง API</a><a href="#notes">ข้อสังเกต</a>
+<button id="theme" type="button">สลับโหมดสว่าง/มืด</button>
+</nav>
+<main>
+<section id="overview">
+<h1>อธิบายโครงสร้างและโค้ดของ prisma-example</h1>
+<p class="lead">REST API สำหรับระบบจัดจำหน่ายมือถือ เขียนด้วย Express 5 เก็บข้อมูลใน MariaDB/MySQL ผ่าน Prisma 7 และตรวจข้อมูลขาเข้าด้วย Zod โดยแยกโค้ดเป็นชั้น route → service → database ชัดเจน</p>
+<div class="chips">
+<span class="chip"><b>express</b> 5.2 รับ async error อัตโนมัติ</span>
+<span class="chip"><b>@prisma/client</b> 7.10 + adapter-mariadb</span>
+<span class="chip"><b>zod</b> 4.6 ตรวจข้อมูล</span>
+<span class="chip"><b>http-status</b> แปลงรหัสเป็นชื่อ</span>
+<span class="chip"><b>ESM</b> "type": "module"</span>
+</div>
+<div class="box"><p style="margin:0">แนวคิดหลัก: <code>route</code> รับ request และส่ง response เท่านั้น, <code>schema</code> (Zod) ตรวจข้อมูลก่อนเข้า route, <code>service</code> คุยกับฐานข้อมูลผ่าน Prisma, ส่วน <code>errorHandler</code> รวมศูนย์การตอบ error ทั้งหมดไว้ที่เดียว</p></div>
+</section>
+
+<section id="tree">
+<h2>โครงสร้างไฟล์</h2>
+<p>กดชื่อไฟล์ทางซ้ายเพื่อดูหน้าที่และโค้ดสำคัญ (โฟลเดอร์ที่เป็นของเครื่องมืออย่าง <code>.idea</code>, <code>.agents</code>, <code>.windsurf</code>, <code>.claude</code> ไม่นับเป็นโค้ดโปรเจกต์)</p>
+<div class="split">
+<div class="box tree" id="treeBox"></div>
+<div class="box" id="fileBox" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="db">
+<h2>ฐานข้อมูลและ Prisma schema</h2>
+<p>ฐานข้อมูลชื่อ <code>mobile_distributor</code> มี 2 ตารางที่สัมพันธ์แบบหนึ่งต่อกลุ่ม: แบรนด์ 1 แบรนด์มีสินค้าได้หลายรายการ (<code>brands 1 — N products</code>)</p>
+<pre>model brands {
+  id        BigInt  @id @default(autoincrement())
+  name      String  @unique @db.VarChar(100)
+  countryOfOrigin String @map("country_of_origin")
+  website   String?
+  isActive  Boolean @default(true) @map("is_active")
+  products  products[]          // ฝั่ง "หลาย"
+}
+model products {
+  id BigInt @id @default(autoincrement())
+  sku String @unique   price Decimal @db.Decimal(10,2)
+  ramGb Int @map("ram_gb")   storageGb Int @map("storage_gb")
+  stockQuantity Int @default(0)   status String @default("AVAILABLE")
+  brandId BigInt @map("brand_id")
+  brand brands @relation(fields:[brandId], references:[id])
+  @@index([brandId]) @@index([price]) @@index([status]) ...
+}</pre>
+<ul>
+<li><code>@map("snake_case")</code> ให้ชื่อฟิลด์ใน JS เป็น camelCase แต่คอลัมน์จริงเป็น snake_case</li>
+<li>generator <code>prisma-client</code> สร้างโค้ดลง <code>src/generated/prisma</code> (ไฟล์ถูก <code>.gitignore</code> ต้องรัน <code>prisma generate</code> เองหลัง clone)</li>
+<li><code>id</code> เป็น <code>BigInt</code> จึงต้องแปลงเป็น string ตอนส่ง JSON (ดู <code>json replacer</code> ใน <code>app.js</code>)</li>
+<li><code>prisma7.config.ts</code> เก็บ URL ฐานข้อมูลจาก <code>.env</code> (Prisma 7 ย้าย URL ออกจาก schema) ชื่อไฟล์ไม่ใช่ชื่อมาตรฐาน <code>prisma.config.ts</code> จึงต้องระบุ <code>--config</code> เมื่อรัน CLI</li>
+</ul>
+</section>
+
+<section id="flow">
+<h2>ลำดับการทำงานของ 1 request</h2>
+<p>ตัวอย่าง: <code>GET /products?name=iPhone&amp;page=2&amp;limit=10</code> กดแต่ละขั้นเพื่อดูว่าโค้ดไหนทำงาน</p>
+<div class="box">
+<div class="steps" role="tablist" id="steps"></div>
+<div class="bar"><i id="prog"></i></div>
+<div id="stepBody" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="layers">
+<h2>อ่านโค้ดทีละชั้น</h2>
+
+<h3>1) app.js: จุดเริ่มต้น</h3>
+<pre>app.use(express.json())                         // แปลง body JSON เป็น req.body
+app.use((req,res,next)=>{ console.log(...); next() })  // log ทุก request
+app.set("json replacer", (k,v)=> typeof v==="bigint" ? v.toString() : v)
+app.use('/brands', brandRoute)
+app.use('/products', productRoute)
+app.listen(3000)
+app.use(errorHandler)                           // ต้องอยู่ท้ายสุดจึงจับ error ได้</pre>
+<p><code>json replacer</code> สำคัญมาก เพราะ <code>JSON.stringify</code> ปกติโยน error เมื่อเจอ BigInt ตัวนี้แปลงเป็น string ให้ทุกครั้งที่เรียก <code>res.json()</code></p>
+
+<h3>2) validate.js: middleware ตรวจข้อมูลด้วย Zod</h3>
+<pre>export function validate(locations) {
+  const schema = z.object(locations)       // เช่น {query: ..., params: ..., body: ...}
+  return async (req,res,next) => {
+    const result = await schema.safeParseAsync({body:req.body, params:req.params, query:req.query})
+    if (!result.success) return res.status(400).json({... issues ...})
+    res.locals.input = result.data         // เก็บ "ค่าที่แปลงแล้ว" ไว้ให้ route
+    next()
+  }
+}</pre>
+<p>เป็น <em>higher-order function</em> คือเรียก <code>validate({...})</code> ได้ middleware กลับมา ข้อดีคือ route ไม่ต้องแตะ <code>req.body</code> ดิบอีก แต่ใช้ <code>res.locals.input</code> ที่ผ่านการตรวจและแปลงชนิดแล้ว (เช่น id จาก string กลายเป็น BigInt)</p>
+
+<h3>3) schemas: กฎของข้อมูล</h3>
+<ul>
+<li><code>idSchema</code> รับ string หรือ number แล้ว <code>transform</code> เป็น <code>BigInt</code> พร้อมเช็คไม่เกินช่วง BIGINT ของ MySQL</li>
+<li><code>priceSchema</code> รับเป็น string ที่ตรง regex ทศนิยมไม่เกิน 2 ตำแหน่ง และไม่เกิน 99,999,999.99 ตรงกับ <code>Decimal(10,2)</code></li>
+<li><code>dateSchema</code> รับ ISO date ปี 2000 ถึงปีปัจจุบัน แปลงเป็น <code>Date</code> เวลา UTC</li>
+<li><code>paginationFields</code> ให้ <code>page</code> (ค่าเริ่มต้น 1, สูงสุด 10,000) และ <code>limit</code> (ค่าเริ่มต้น 20, ช่วง 4 ถึง 100)</li>
+<li><code>z.strictObject</code> ปฏิเสธ field แปลกปลอมที่ไม่ได้ประกาศไว้</li>
+<li><code>productQuerySchema</code> บังคับว่าต้องส่ง <code>minPrice</code> และ <code>maxPrice</code> คู่กัน และสลับให้อัตโนมัติถ้า min มากกว่า max</li>
+</ul>
+
+<h3>4) routes: รับ-ส่ง HTTP</h3>
+<pre>router.get("/", validate({query: productQuerySchema}), async (req,res) => {
+  const [objects, totalItems] = await service.getAllObjects(res.locals.input.query)
+  const {page, limit} = res.locals.input.query
+  return apiResponse(res, objects, {page, limit, totalItems})
+})</pre>
+<p>route บางมาก: ดึงค่าที่ตรวจแล้ว → เรียก service → ห่อผลด้วย <code>apiResponse</code> ไม่มี <code>try/catch</code> เพราะ Express 5 ส่ง error จาก async handler ไปที่ <code>errorHandler</code> ให้เอง</p>
+
+<h3>5) services: ตรรกะและการเข้าถึงข้อมูล</h3>
+<pre>const where = {}
+if (name !== undefined)  where.name = {contains: name}
+if (minPrice !== undefined &amp;&amp; maxPrice !== undefined) where.price = {gte:minPrice, lte:maxPrice}
+
+const [products, totalItems] = await prisma.$transaction([
+  prisma.products.findMany({select: dto, where, skip:(page-1)*limit, take:limit, orderBy:{id:'asc'}}),
+  prisma.products.count({where}),
+])</pre>
+<p>สร้างเงื่อนไข <code>where</code> แบบไดนามิกตามตัวกรองที่ส่งมา ใช้ <code>$transaction</code> ดึงรายการและจำนวนรวมพร้อมกันให้ตัวเลขสอดคล้องกัน แล้วใช้ <code>select</code> เลือกเฉพาะคอลัมน์ที่ต้องใช้ จากนั้น <code>map</code> เปลี่ยน <code>brand: {name}</code> เป็น <code>brand: "ชื่อ"</code> ส่วน <code>getObject</code> โยน <code>AppError(404)</code> เมื่อไม่พบสินค้า</p>
+
+<h3>6) prisma-client.js: การเชื่อมต่อ</h3>
+<pre>const adapter = new PrismaMariaDb({host, port, user, password, database, connectionLimit:5})
+export const prisma = new PrismaClient({ adapter })</pre>
+<p>Prisma 7 ใช้ <em>driver adapter</em> เชื่อมต่อฐานข้อมูล โดยอ่านค่าจาก <code>process.env</code> และมีค่า fallback เป็น localhost จำกัด connection pool ไว้ 5 การเชื่อมต่อ export เป็น singleton ให้ทุก service ใช้ร่วมกัน</p>
+
+<h3>7) error-handler.js และ api-response.js: รูปแบบ response เดียวกัน</h3>
+<pre>// สำเร็จ
+{ "success": true, "data": ..., "pagination": {...}, "timestamp": "..." }
+// ผิดพลาด
+{ "success": false, "error": {"code":"NOT_FOUND","message":"..."}, "timestamp": "..." }</pre>
+<p><code>AppError</code> รับรหัส HTTP แล้วสร้าง <code>errorCode</code> จากชื่อสถานะ ส่วน <code>errorHandler</code> แปลง error ของ Prisma เป็นรหัส HTTP: <code>P2002</code> (ค่าซ้ำ) → 409, <code>P2003</code> (อ้างอิงข้ามตารางไม่ได้) → 409, <code>P2025</code> (ไม่พบเรียกที่จะแก้/ลบ) → 404 และตัดข้อความให้เหลือบรรทัดสุดท้ายที่อ่านง่าย error อื่นทั้งหมดตอบเป็น 500</p>
+</section>
+
+<section id="lines">
+<h2>อธิบายทีละไฟล์ ทีละบรรทัด</h2>
+<p>เลือกไฟล์แล้วอ่านตามลำดับบรรทัดโค้ด (ข้ามบรรทัดว่าง และเลขที่แสดงคือลำดับบรรทัดที่ไม่ว่าง)</p>
+<div class="steps" id="lineTabs"></div>
+<div class="box" style="padding:6px 10px"><table id="lineTable"></table></div>
+</section>
+
+<section id="api">
+<h2>ตาราง API</h2>
+<table>
+<tr><th>Method / Path</th><th>ตรวจข้อมูล</th><th>ผลลัพธ์</th></tr>
+<tr><td><code>GET /products</code></td><td>query: brandId, name, color, minPrice+maxPrice, page, limit</td><td>200 รายการพร้อม pagination</td></tr>
+<tr><td><code>GET /products/:id</code></td><td>params id เป็น BigInt</td><td>200 หรือ 404 (รวมข้อมูลแบรนด์)</td></tr>
+<tr><td><code>POST /products</code></td><td>body ตาม productCreateSchema</td><td>201 / 409 ถ้า sku ซ้ำหรือ brandId ไม่มี</td></tr>
+<tr><td><code>PUT /products/:id</code></td><td>params + body (create schema)</td><td>200 / 404</td></tr>
+<tr><td><code>DELETE /products/:id</code></td><td>params</td><td>204 / 404</td></tr>
+<tr><td><code>GET, POST, PUT, DELETE /brands</code></td><td>ยังไม่มี validation</td><td>CRUD พื้นฐาน, POST ตอบ 201</td></tr>
+</table>
+</section>
+
+<section id="notes">
+<h2>ข้อสังเกตและจุดที่ควรแก้</h2>
+<div class="issue"><b>ความปลอดภัย:</b> <code>db-config.js</code> และ fallback ใน <code>prisma-client.js</code> ฝังรหัสผ่านฐานข้อมูลไว้ในโค้ด และ <code>.env</code> ก็มีรหัสผ่านจริง ควรเปลี่ยนรหัสผ่าน ลบค่า fallback และอย่าส่ง zip ที่มี <code>.env</code> ให้ผู้อื่น</div>
+<div class="issue"><b>บั๊ก pagination:</b> ใน <code>api-response.js</code> ค่า <code>hasNextPage</code> คำนวณจาก <code>data.totalItems</code> ซึ่งไม่มีอยู่ (data เป็น array) ผลคือเป็น <code>false</code> เสมอ ควรใช้ <code>totalItems</code> ที่ดึงมาจาก <code>pagination</code></div>
+<div class="issue"><b>import ผิด:</b> <code>brand-schema.js</code> เรียก <code>./common.schema.js</code> แต่ไฟล์จริงชื่อ <code>common-schema.js</code> ยังไม่พังเพราะ brand-route ไม่ได้ import ไฟล์นี้ แต่จะพังทันทีเมื่อนำไปใช้</div>
+<div class="issue"><b>PUT ใช้ schema ผิด:</b> <code>PUT /products/:id</code> ใช้ <code>productCreateSchema</code> (บังคับส่งครบทุก field) ทั้งที่มี <code>productUpdateSchema</code> สำหรับแก้บางส่วนอยู่แล้ว และตอบด้วย <code>res.json</code> ไม่ผ่าน <code>apiResponse</code> ทำให้รูปแบบ response ไม่ตรงกับ endpoint อื่น</div>
+<div class="issue"><b>รันบน Node:</b> <code>prisma-client.js</code> import ไฟล์ <code>.ts</code> ตรง ๆ จึงต้องใช้ Node ที่รองรับการรัน TypeScript แบบ type-stripping (Node 22.18 ขึ้นไป) หรือคอมไพล์ก่อน และ <code>package.json</code> ยังไม่มี script <code>start</code> หรือ <code>dev</code></div>
+<div class="issue"><b>ไฟล์ที่ไม่ได้ใช้:</b> <code>test-service.js</code> ยังอ้างฟิลด์เก่า (<code>email</code>, <code>subject_code</code>) ที่ไม่มีในตาราง brands, <code>db-config.js</code> (mysql2) ไม่มีใครเรียกใช้, และ <code>brand-route</code> ยังไม่ผ่าน validation ควรเพิ่ม</div>
+</section>
+</main>
+</div>
+<script>
+const FILES={
+"package.json":["กำหนด dependencies และ \"type\":\"module\" เพื่อใช้ import/export แบบ ESM มี adapter ทั้ง mariadb และ pg แต่โค้ดใช้เฉพาะ mariadb","\"type\": \"module\",\n\"@prisma/adapter-mariadb\": \"^7.10.1\",\n\"express\": \"^5.2.1\",\n\"zod\": \"^4.6.7\""],
+"prisma/schema.prisma":["นิยามโมเดล brands และ products พร้อมความสัมพันธ์ ดัชนี และการ map ชื่อคอลัมน์ ใช้สร้าง Prisma Client ที่มี type ครบ","generator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\ndatasource db { provider = \"mysql\" }"],
+"prisma7.config.ts":["ไฟล์ตั้งค่า Prisma CLI แบบใหม่ของเวอร์ชัน 7 ชี้ตำแหน่ง schema, โฟลเดอร์ migrations และอ่าน DATABASE_URL จาก .env ผ่าน dotenv","export default defineConfig({\n  schema: \"prisma/schema.prisma\",\n  migrations: { path: \"prisma/migrations\" },\n  datasource: { url: process.env[\"DATABASE_URL\"] },\n});"],
+".env":["เก็บ DATABASE_URL (รูปแบบ mysql://user:pass@host:3306/mobile_distributor) ถูก .gitignore ไม่ควรนำขึ้น git หรือส่งต่อ","DATABASE_URL=\"mysql://<user>:<password>@localhost:3306/mobile_distributor\""],
+"src/app.js":["จุดเริ่มต้นของเซิร์ฟเวอร์ ตั้ง middleware ทั่วไป ผูก route และ error handler แล้วเปิดพอร์ต 3000","app.use('/brands', brandRoute)\napp.use('/products', productRoute)\napp.listen(3000)\napp.use(errorHandler)"],
+"src/configs/prisma-client.js":["สร้าง PrismaClient ตัวเดียวพร้อม MariaDB adapter ใช้ร่วมกันทั้งแอป","export const prisma = new PrismaClient({ adapter })"],
+"src/configs/db-config.js":["สร้าง pool ของ mysql2 ตรง ๆ ตามแบบที่เรียนมาก่อนใช้ Prisma ตอนนี้ไม่มีไฟล์ใดเรียกใช้","const db = mysql.createPool({ host:'localhost', database:'sampledb', ... })"],
+"src/middlewares/validate.js":["middleware ตรวจ body/params/query ด้วย Zod และเก็บผลที่แปลงแล้วใน res.locals.input มี requireJson สำหรับเช็ค Content-Type แต่ยังไม่ถูกใช้","if (!result.success) return res.status(400).json({ code:'VALIDATION_FAILED', ... })\nres.locals.input = result.data"],
+"src/middlewares/error-handler.js":["กำหนดคลาส AppError และ errorHandler ที่แปลง error ของ Prisma (P2002/P2003/P2025) เป็นรหัส HTTP แล้วตอบด้วย JSON รูปแบบเดียวกัน","const mapped = { P2002:[409,'UNIQUE_CONFLICT'], P2003:[409,'RELATION_CONFLICT'], P2025:[404,'NOT_FOUND'] }[err.code]"],
+"src/routes/product-route.js":["5 endpoint ของสินค้า แต่ละตัวผูก validate ก่อน แล้วเรียก service และตอบผ่าน apiResponse (ยกเว้น PUT)","router.get(\"/:id\", validate({params: idParamsSchema}), async (req,res) => {\n  const object = await service.getObject(res.locals.input.params.id)\n  return apiResponse(res, object)\n})"],
+"src/routes/brand-route.js":["CRUD ของแบรนด์แบบพื้นฐาน อ่านค่าจาก req ตรง ๆ ยังไม่มี validation และตอบ res.json ธรรมดา","router.get(\"/:id\", async (req,res) => res.json(await service.getObject(req.params.id)))"],
+"src/routes/api-response.js":["ฟังก์ชันช่วยห่อ response สำเร็จ ทั้งแบบทั่วไปและแบบแบ่งหน้า (มีบั๊ก hasNextPage ดูหัวข้อข้อสังเกต)","apiResponse(res, data, pagination = null, status = httpStatus.OK)"],
+"src/schemas/common-schema.js":["กฎที่ใช้ซ้ำ: id (BigInt), ข้อความ, ราคา, วันที่, pagination, boolean จาก query และ nonEmptyPatch ที่เปลี่ยน schema ให้เป็นแบบแก้บางส่วน","export const nonEmptyPatch = schema =>\n  schema.partial().refine(d => Object.values(d).some(v => v !== undefined), {message:'At least one field is required'})"],
+"src/schemas/product-schema.js":["schema สร้างสินค้า, แก้ไขสินค้า และตัวกรองรายการ (brandId, name, color, ช่วงราคา)","export const productUpdateSchema = nonEmptyPatch(productCreateSchema)"],
+"src/schemas/brand-schema.js":["schema ของแบรนด์ แต่ import ไฟล์ผิดชื่อ จึงยังใช้งานไม่ได้","import {...} from './common.schema.js'  // ควรเป็น common-schema.js"],
+"src/services/product-service.js":["ตรรกะของสินค้า: ค้นหาพร้อมตัวกรองและแบ่งหน้า, ดึงรายการเดียว (โยน 404), สร้าง, แก้, ลบ","const skip = (page - 1) * limit;"],
+"src/services/brand-service.js":["CRUD ของแบรนด์ผ่าน Prisma ตรง ๆ ไม่มีตรรกะเพิ่ม","return await prisma.brands.findUnique({ where: {id} })"],
+"src/test-service.js":["สคริปต์ลองเรียก service ด้วยมือ ยังเป็นโค้ดจากโปรเจกต์เก่า (subject) และอ้างฟิลด์ที่ไม่มีอยู่","await service.removeObject(26)"],
+"src/test-exception-handling.js":["สคริปต์ทดลองเรื่อง Error, stack trace และ try/catch ไม่เกี่ยวกับ API จริง","const err = new AppError(e.message, 404)"],
+"src/generated/prisma/":["โค้ดที่ Prisma สร้างให้อัตโนมัติ (client.ts, models/brands.ts, models/products.ts ฯลฯ รวมกว่า 4,600 บรรทัด) ห้ามแก้ด้วยมือ รัน prisma generate เมื่อเปลี่ยน schema",""]
+};
+const TREE=[["prisma-example/",0,0],["package.json",1],["prisma7.config.ts",1],[".env",1],["prisma/",1,0],["prisma/schema.prisma",2,"schema.prisma"],["src/",1,0],["src/app.js",2,"app.js"],["src/configs/",2,0],["src/configs/prisma-client.js",3,"prisma-client.js"],["src/configs/db-config.js",3,"db-config.js"],["src/middlewares/",2,0],["src/middlewares/validate.js",3,"validate.js"],["src/middlewares/error-handler.js",3,"error-handler.js"],["src/routes/",2,0],["src/routes/product-route.js",3,"product-route.js"],["src/routes/brand-route.js",3,"brand-route.js"],["src/routes/api-response.js",3,"api-response.js"],["src/schemas/",2,0],["src/schemas/common-schema.js",3,"common-schema.js"],["src/schemas/product-schema.js",3,"product-schema.js"],["src/schemas/brand-schema.js",3,"brand-schema.js"],["src/services/",2,0],["src/services/product-service.js",3,"product-service.js"],["src/services/brand-service.js",3,"brand-service.js"],["src/generated/prisma/",2,"generated/prisma/"],["src/test-service.js",2,"test-service.js"],["src/test-exception-handling.js",2,"test-exception-handling.js"]];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const tb=document.getElementById("treeBox"),fb=document.getElementById("fileBox");
+function show(k,btn){const f=FILES[k];tb.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===btn));
+fb.innerHTML=`<h3 style="margin-top:0"><code>${esc(k)}</code></h3><p>${esc(f[0])}</p>${f[1]?`<pre>${esc(f[1])}</pre>`:""}`}
+TREE.forEach(([path,lv,label])=>{
+ if(label===0||(lv===0)){const d=document.createElement("div");d.className="d i"+lv;d.textContent=path.split("/").filter(Boolean).pop()+"/";d.style.paddingLeft=(lv*14+8)+"px";tb.appendChild(d);return}
+ const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.style.paddingLeft=(lv*14+8)+"px";b.textContent=typeof label==="string"?label:path;
+ b.onclick=()=>show(path,b);tb.appendChild(b)});
+const first=tb.querySelector("button");show(Object.keys(FILES)[0],first);
+const STEPS=[
+["1 Log","app.js","middleware ตัวแรกพิมพ์ <code>--> [INCOMING] GET /products?...</code> แล้วเรียก <code>next()</code> ส่งต่อ ส่วน <code>express.json()</code> ไม่ทำอะไรเพราะ GET ไม่มี body"],
+["2 Route","app.js → product-route.js","<code>app.use('/products', ...)</code> จับคู่ path แล้วเข้า <code>router.get(\"/\")</code> ซึ่งมี <code>validate({query: productQuerySchema})</code> วางไว้ก่อน handler"],
+["3 Validate","validate.js + product-schema.js","Zod แปลง query ที่เป็น string ทั้งหมด: <code>page=\"2\"</code> → 2, <code>limit=\"10\"</code> → 10, ตรวจ <code>name</code> ต้องยาว 4 ตัวอักษรขึ้นไป ถ้าไม่ผ่านจะตอบ 400 <code>VALIDATION_FAILED</code> ทันที ถ้าผ่านเก็บผลลง <code>res.locals.input.query</code>"],
+["4 Service","product-service.js","สร้าง <code>where</code> = <code>{name:{contains:\"iPhone\"}}</code>, คำนวณ <code>skip = (2-1)*10 = 10</code> แล้วรัน <code>findMany</code> + <code>count</code> ใน transaction เดียว"],
+["5 Database","prisma-client.js → MariaDB","Prisma แปลงเป็น SQL ผ่าน adapter (<code>SELECT ... WHERE name LIKE '%iPhone%' ORDER BY id LIMIT 10 OFFSET 10</code> และ <code>COUNT(*)</code>) ใช้ connection จาก pool สูงสุด 5"],
+["6 Response","api-response.js","service จัดรูป <code>brand</code> เป็นชื่อสตริง route ส่ง <code>{page, limit, totalItems}</code> ให้ <code>apiResponse</code> ได้ JSON <code>{success, data, pagination, timestamp}</code> ส่วน BigInt ถูกแปลงโดย json replacer"],
+["7 Error","error-handler.js","ถ้าขั้นไหนโยน error (เช่น <code>AppError(404)</code> หรือ Prisma <code>P2025</code>) Express 5 จะข้ามไป <code>errorHandler</code> ที่ท้ายสุด แล้วตอบ <code>{success:false, error:{code, message}}</code>"]];
+const sb=document.getElementById("steps"),body=document.getElementById("stepBody"),prog=document.getElementById("prog");
+function go(i){[...sb.children].forEach((b,j)=>b.setAttribute("aria-selected",j===i));prog.style.width=((i+1)/STEPS.length*100)+"%";
+body.innerHTML=`<p style="margin:0 0 6px"><b>${STEPS[i][0].slice(2)}</b> <span style="color:var(--mute)">(${STEPS[i][1]})</span></p><p style="margin:0">${STEPS[i][2]}</p>`}
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.textContent=s[0];b.onclick=()=>go(i);sb.appendChild(b)});go(0);
+const LN={
+"app.js":[
+["import express from 'express'","นำเข้า Express (default export) ใช้ import ได้เพราะ package.json ตั้ง <code>type: module</code>"],
+["import productRoute from './routes/product-route.js'","นำเข้า router ของสินค้า ใน ESM ต้องเขียนนามสกุล <code>.js</code> ให้ครบ"],
+["import brandRoute from './routes/brand-route.js'","นำเข้า router ของแบรนด์"],
+["import {errorHandler} from './middlewares/error-handler.js'","นำเข้า named export ต้องใส่ปีกกา"],
+["const app = express()","สร้างแอป Express"],
+["app.use(express.json())","middleware แปลง body ที่เป็น JSON เป็น object ใน <code>req.body</code>"],
+["app.use((req, res, next) => {","middleware ไม่ระบุ path จึงทำงานกับทุก request"],
+["  console.log(`--> [INCOMING] [${req.method} ${req.url}`)","พิมพ์ method และ url (วงเล็บ [ เปิดเกินมาหนึ่งตัว เป็นแค่ typo ใน log)"],
+["  next()","ส่งต่อให้ตัวถัดไป ถ้าลืมเรียก request จะค้างไม่มีคำตอบ"],
+["})","ปิด middleware"],
+["app.set('json replacer', (key, value) =>","ตั้งค่าฟังก์ชันที่ <code>res.json()</code> เรียกกับทุกค่าก่อนแปลงเป็นข้อความ"],
+["  typeof value === 'bigint' ? value.toString() : value)","ถ้าเป็น BigInt ให้แปลงเป็น string (JSON ไม่รองรับ BigInt) ค่าอื่นคงเดิม"],
+["app.use('/brands', brandRoute)","ทุก path ขึ้นต้น /brands ไปที่ brandRoute"],
+["app.use('/products', productRoute)","ทุก path ขึ้นต้น /products ไปที่ productRoute"],
+["app.listen(3000, () => { console.log('Example app listening on port 3000') })","เปิดเซิร์ฟเวอร์ที่พอร์ต 3000 และพิมพ์ข้อความเมื่อพร้อม"],
+["app.use(errorHandler)","ฟังก์ชันที่มี 4 พารามิเตอร์ Express จะถือเป็นตัวจัดการ error ต้องลงทะเบียนหลัง route ทั้งหมด (วางหลัง listen ยังทำงานได้ แต่ย้ายขึ้นก่อน listen จะอ่านง่ายกว่า)"]],
+"prisma-client.js":[
+["import 'dotenv/config'","โหลดตัวแปรใน .env เข้า <code>process.env</code> (dotenv ไม่อยู่ใน package.json โดยตรง ควรเพิ่ม)"],
+["import { PrismaMariaDb } from '@prisma/adapter-mariadb'","adapter ที่ให้ Prisma 7 คุยกับ MariaDB/MySQL"],
+["import { PrismaClient } from '../generated/prisma/client.ts'","client ที่ Prisma สร้างจาก schema เป็นไฟล์ <code>.ts</code> จึงต้องใช้ Node ที่รัน TypeScript ได้"],
+["const adapter = new PrismaMariaDb({","สร้าง adapter พร้อมค่าเชื่อมต่อ"],
+["  host: process.env.DB_HOST || 'localhost',","ใช้ค่าจาก env ถ้าไม่มีใช้ localhost"],
+["  port: Number(process.env.DB_PORT) || 3306,","แปลงพอร์ตเป็นตัวเลข ค่าเริ่มต้น 3306"],
+["  user: process.env.DB_USER || 'root',","ชื่อผู้ใช้ ค่าเริ่มต้น root"],
+["  password: process.env.DB_PASSWORD || '(ฝังรหัสผ่านไว้)',","รหัสผ่านถูกฝังเป็นค่า fallback ในโค้ด ควรลบออก"],
+["  database: process.env.DB_NAME || 'mobile_distributor',","ชื่อฐานข้อมูล สังเกตว่า <code>.env</code> มีแต่ <code>DATABASE_URL</code> ไม่มี <code>DB_*</code> ดังนั้นตอนรันจริงแอปใช้ค่า fallback ทั้งหมดนี้ ไม่ได้อ่านจาก DATABASE_URL"],
+["  connectionLimit: 5,","จำกัด connection ใน pool ไม่เกิน 5"],
+["})","ปิด object"],
+["export const prisma = new PrismaClient({ adapter })","สร้าง client ตัวเดียวแล้ว export ให้ service ทุกไฟล์ใช้ร่วมกัน (singleton จากการที่โมดูลถูกโหลดครั้งเดียว)"]],
+"validate.js":[
+["import {z} from 'zod'","นำเข้า Zod"],
+["export function validate(locations) {","รับ object เช่น <code>{query: schemaA, params: schemaB}</code> แล้วคืน middleware"],
+["  const schema = z.object(locations)","รวมเป็น schema เดียว ที่ตรวจเฉพาะส่วนที่ระบุ ส่วนอื่นถูกตัดทิ้ง"],
+["  return async (req, res, next) => {","middleware ที่ Express เรียกจริง เป็น async เพื่อรอ Zod"],
+["    const result = await schema.safeParseAsync({ body: req.body, params: req.params, query: req.query })","ตรวจข้อมูลทั้งสามส่วน <code>safeParse</code> ไม่โยน error แต่คืน <code>{success, data|error}</code>"],
+["    if (!result.success) {","ข้อมูลไม่ผ่านกฎ"],
+["      return res.status(400).json({ success:false, code:'VALIDATION_FAILED', error: result.error.issues.map(...) })","ตอบ 400 พร้อมรายการปัญหา แต่ละข้อมี <code>path</code> (เช่น <code>query.page</code>) และ <code>message</code> แล้ว return เพื่อหยุดไม่ไปต่อ"],
+["    res.locals.input = result.data","เก็บข้อมูลที่ผ่านและแปลงชนิดแล้วไว้ให้ route (เช่น id เป็น BigInt, page เป็นตัวเลข)"],
+["    console.log(res.locals.input)","log สำหรับดีบัก ควรลบก่อนใช้งานจริง"],
+["    next()","ไปต่อที่ route handler"],
+["export function requireJson(req, res, next) {","middleware เช็คว่าเป็น JSON ไหม (ยังไม่ถูกใช้ที่ไหน)"],
+["  if (!req.is('application/json')) return res.status(415).json(...)","ถ้า Content-Type ไม่ใช่ JSON ตอบ 415"],
+["  next()","ผ่านก็ไปต่อ"]],
+"product-route.js":[
+["import * as service from '../services/product-service.js'","นำเข้าฟังก์ชันทั้งหมดของ service เป็น namespace ชื่อ service"],
+["const router = express.Router()","router ย่อยที่ถูกผูกที่ <code>/products</code> ใน app.js (ส่วน import อื่นคือ schema, validate, apiResponse)"],
+["router.get('/', validate({query: productQuerySchema}), async (req, res) => {","GET /products: ตรวจ query ก่อน แล้วเข้า handler"],
+["  const [objects, totalItems] = await service.getAllObjects(res.locals.input.query)","ส่ง query ที่ผ่านการตรวจให้ service รับกลับมาเป็น array สองตัว คือรายการและจำนวนรวม"],
+["  const {page, limit} = res.locals.input.query","ดึง page และ limit (มีค่าเริ่มต้นจาก schema แล้ว)"],
+["  return apiResponse(res, objects, {page, limit, totalItems})","ส่งแบบแบ่งหน้า"],
+["router.get('/:id', validate({params: idParamsSchema}), async (req, res) => {","GET /products/:id ตรวจว่า id เป็นเลขบวกแล้วแปลงเป็น BigInt"],
+["  const object = await service.getObject(res.locals.input.params.id)","ดึงสินค้า ถ้าไม่พบ service โยน 404 เอง"],
+["  return apiResponse(res, object)","ตอบ 200 ค่าเริ่มต้น"],
+["router.post('/', validate({body: productCreateSchema}), async (req, res) => {","POST /products: body ต้องครบและถูกต้องตาม schema"],
+["  const insertedObject = await service.createObject(res.locals.input.body)","บันทึกลงฐานข้อมูล"],
+["  return apiResponse(res, insertedObject, null, 201)","ตอบ 201 Created (<code>null</code> คือไม่มี pagination)"],
+["router.put('/:id', validate({params: idParamsSchema, body: productCreateSchema}), ...","PUT /products/:id ตรวจทั้ง id และ body"],
+["  const object = await service.updateObject(id, res.locals.input.body); res.json(object)","อัปเดตแล้วตอบ <code>res.json</code> ตรง ๆ ซึ่งรูปแบบไม่เหมือน endpoint อื่น"],
+["router.delete('/:id', validate({params: idParamsSchema}), async (req, res) => {","DELETE /products/:id"],
+["  await service.removeObject(id); res.status(204).end()","ลบแล้วตอบ 204 No Content ไม่มี body"],
+["export default router","ส่ง router ออกไปให้ app.js"]],
+"product-service.js":[
+["export async function getObject(id) {","ดึงสินค้า 1 รายการตาม id (BigInt)"],
+["  const row = await prisma.products.findUnique({ include: {brand: {select: {id, name, countryOfOrigin}}}, where: {id} })","<code>findUnique</code> หาด้วยคีย์เฉพาะ <code>include</code> ดึงแบรนด์ที่เกี่ยวข้องมาด้วยโดยเลือกแค่ 3 ฟิลด์ (เทียบเท่า JOIN)"],
+["  if (row == null) { throw new AppError(404, 'No product found with id ' + id) }","ถ้าไม่พบโยน error 404 ซึ่ง errorHandler จะจับไปตอบ"],
+["  return row","คืนข้อมูล"],
+["export async function getAllObjects(query, dto = null) {","ค้นหารายการ พารามิเตอร์ dto ใช้กำหนดฟิลด์ที่จะเลือกเอง"],
+["  const {page, limit, brandId, name, color, minPrice, maxPrice} = query","แยกค่าตัวกรองออกจาก query"],
+["  const defautDto = { sku, name, price, color, brand: {select: {name}} }","ฟิลด์เริ่มต้นที่ส่งกลับ (ชื่อตัวแปร defautDto สะกดผิดจาก default)"],
+["  dto = dto || defautDto","ถ้าไม่ได้ส่ง dto มาใช้ค่าเริ่มต้น"],
+["  const where = {}","object เงื่อนไขของ Prisma เริ่มจากว่าง (ไม่กรองอะไร)"],
+["  if (color !== undefined) where.color = {contains: color}","ถ้ามีตัวกรองสี เพิ่มเงื่อนไข LIKE '%สี%'"],
+["  if (name !== undefined) where.name = {contains: name}","ค้นชื่อแบบมีคำนั้นอยู่ข้างใน"],
+["  if (brandId !== undefined) where.brandId = brandId","กรองตรงตัวด้วยแบรนด์"],
+["  if (minPrice !== undefined && maxPrice !== undefined) where.price = {gte: minPrice, lte: maxPrice}","กรองช่วงราคา มากกว่าหรือเท่ากับ min และน้อยกว่าหรือเท่ากับ max"],
+["  const skip = (page - 1) * limit","จำนวนแถวที่ข้าม เช่น หน้า 3 limit 10 ข้าม 20"],
+["  const [products, totalItems] = await prisma.$transaction([ findMany({select: dto, where, skip, take: limit, orderBy: {id: 'asc'}}), count({where}) ])","รันสองคำสั่งใน transaction เดียว คือดึงหน้าที่ต้องการ (เรียงตาม id) และนับจำนวนทั้งหมดที่ตรงเงื่อนไข เพื่อคำนวณจำนวนหน้า"],
+["  const productListDto = products.map(({brand, ...product}) => ({...product, brand: brand.name}))","แยก brand ออก แล้วใส่กลับเป็นชื่อสตริงแทน object ซ้อน"],
+["  return [productListDto, totalItems]","คืน array สองตัวให้ route แยกด้วย destructuring"],
+["updateObject / removeObject / createObject","เรียก <code>update</code>, <code>delete</code>, <code>create</code> ของ Prisma ตรง ๆ (พารามิเตอร์ตั้งชื่อ brand ทั้งที่เป็นสินค้า คัดลอกมาจาก brand-service) ถ้าไม่พบหรือซ้ำ Prisma โยน P2025 หรือ P2002 ให้ errorHandler"]],
+"error-handler.js":[
+["import httpStatus from 'http-status'","ไลบรารีแปลงรหัส HTTP เป็นชื่อ เช่น 404 เป็น 'Not Found'"],
+["Error.stackTraceLimit = 1","ให้ stack trace เก็บแค่ 1 บรรทัด log จะสั้นลง (มีผลทั้งโปรแกรม)"],
+["export class AppError extends Error {","error แบบกำหนดเองที่พกรหัส HTTP"],
+["  constructor(statusCode, message) { super(message)","รับรหัสสถานะและข้อความ แล้วเรียก constructor ของ Error"],
+["  this.statusCode = statusCode","เก็บรหัส HTTP ไว้ให้ errorHandler ใช้"],
+["  this.errorCode = httpStatus[statusCode].toUpperCase().replaceAll(' ', '_')","ทำชื่อสถานะเป็นตัวพิมพ์ใหญ่ ใช้ _ แทนช่องว่าง เช่น NOT_FOUND"],
+["  Error.captureStackTrace(this, this.constructor)","ตัดบรรทัดของ constructor ออกจาก stack"],
+["export const errorHandler = (err, req, res, next) => {","ต้องมี 4 พารามิเตอร์ Express จึงรู้ว่าเป็นตัวจัดการ error"],
+["  console.log(err)","log error ทุกครั้ง"],
+["  const mapped = { P2002: [409,'UNIQUE_CONFLICT'], P2003: [409,'RELATION_CONFLICT'], P2025: [404,'NOT_FOUND'] }[err.code]","ตารางแปลงรหัส error ของ Prisma แล้วหยิบตาม <code>err.code</code> ถ้าไม่ตรงได้ undefined"],
+["  if (mapped) { err.statusCode = mapped[0]; err.errorCode = mapped[1]; err.message = ...pop().trim() }","ถ้าเป็น error ของ Prisma ใส่รหัสและเลือกข้อความเฉพาะบรรทัดสุดท้ายซึ่งมักบอกสาเหตุจริง"],
+["  const statusCode = err.statusCode || 500","ไม่มีรหัสแปลว่าไม่คาดคิด ใช้ 500"],
+["  let errorCode = err.errorCode || 'INTERNAL_SERVER_ERROR'; let message = err.message || '...'","ค่าเริ่มต้นของรหัสและข้อความ"],
+["  res.status(statusCode).json({ success:false, error:{code, message}, timestamp })","ตอบ JSON รูปแบบ error มาตรฐาน พร้อมเวลา ISO"]],
+"common-schema.js":[
+["import {z} from 'zod'","นำเข้า Zod"],
+["const MAX_BIGINT = 9_223_372_036_854_775_807n","ค่าสูงสุดของ BIGINT (64 บิต มีเครื่องหมาย) ตัว <code>n</code> ท้ายคือ BigInt literal และ <code>_</code> แค่คั่นหลักให้อ่านง่าย"],
+["export const idSchema = z.union([","id รับได้ 2 แบบ ลองแบบแรกก่อน ไม่ผ่านจึงลองแบบที่สอง"],
+["  z.string().max(19).regex(/^[1-9]\\d*$/),","แบบ string (จาก URL หรือ query): ไม่เกิน 19 หลัก ขึ้นต้นด้วย 1-9 เท่านั้น จึงไม่รับ 0, ค่าลบ, 007 หรือทศนิยม"],
+["  z.number().int().positive().max(Number.MAX_SAFE_INTEGER)","แบบ number (จาก body JSON): จำนวนเต็มบวก ไม่เกิน 2^53-1 เพราะเกินกว่านี้ JavaScript เก็บเลขเพี้ยน"],
+["]).transform(value => BigInt(value))","หลังผ่านการตรวจ แปลงเป็น BigInt ให้ตรงกับชนิดคอลัมน์ใน Prisma"],
+["  .refine(value => value <= MAX_BIGINT, 'ID exceeds BIGINT range')","string 19 หลักอาจเกินช่วง BIGINT จึงตรวจซ้ำหลังแปลง"],
+["export const idParamsSchema = z.strictObject({ id: idSchema })","schema ของ <code>req.params</code> สำหรับ path <code>/:id</code> <code>strictObject</code> ไม่ยอมให้มี key อื่นปน"],
+["export const text = (max, min = 1) => z.string().trim().min(min).max(max)","ตัวช่วยสร้าง schema ข้อความ: ตัดช่องว่างหัวท้ายก่อน แล้วค่อยเช็คความยาว (ต่ำสุดเริ่มต้น 1 จึงไม่รับสตริงว่าง)"],
+["export const priceSchema = z.string().max(11)","ราคารับเป็น string เพื่อเลี่ยงปัญหาทศนิยมของ float ยาวไม่เกิน 11 ตัวอักษร"],
+["  .regex(/^(0|[1-9]\\d{0,7})(\\.\\d{1,2})?$/, 'Price must be ...')","ต้องเป็น 0 หรือเลขที่ไม่ขึ้นต้นด้วย 0 มี 1-8 หลัก ตามด้วยทศนิยม 1-2 ตำแหน่งได้ ตรงกับ Decimal(10,2) ค่าสูงสุด 99999999.99 ไม่รับค่าลบ"],
+["  .transform(Number)","แปลงเป็นตัวเลขหลังตรวจรูปแบบแล้ว"],
+["export const dateSchema = z.iso.date()","รับวันที่รูปแบบ <code>YYYY-MM-DD</code> (API ของ Zod 4)"],
+["  .refine(year >= 2000 && year <= currentYear, {message})","ปีต้องอยู่ระหว่าง 2000 ถึงปีปัจจุบัน (ปีปัจจุบันคำนวณตอนเริ่มโปรแกรม)"],
+["  .transform(value => new Date(`${value}T00:00:00.000Z`))","แปลงเป็น Date เวลา UTC เที่ยงคืน เพื่อไม่ให้วันเลื่อนตาม timezone เมื่อเก็บลงคอลัมน์ DATE"],
+["const positiveQueryInteger = (max, min = 1) => z.string().max(10)","query string ทุกค่ามาเป็นข้อความ จึงเริ่มจากตรวจ string"],
+["  .regex(/^[1-9]\\d*$/, 'must be a positive integer').transform(Number)","ต้องเป็นจำนวนเต็มบวก แล้วแปลงเป็น Number"],
+["  .pipe(z.number().int().max(max).min(min))","<code>pipe</code> ส่งผลที่แปลงแล้วไปตรวจต่อด้วย schema ตัวเลข ว่าอยู่ในช่วง min ถึง max"],
+["export const paginationFields = { page: ...(10_000).default(1), limit: ...(100, 4).default(20) }","ฟิลด์แบ่งหน้าที่ใช้ซ้ำ: page สูงสุด 10,000 เริ่มต้น 1 / limit ช่วง 4 ถึง 100 เริ่มต้น 20 <code>default</code> ทำงานเมื่อไม่ส่งค่ามา เป็น object จึงใช้ spread (<code>...</code>) ใน schema อื่นได้"],
+["export const booleanQuery = z.enum(['true','false']).transform(v => v === 'true')","query ส่ง boolean ไม่ได้ จึงรับเฉพาะข้อความ true/false แล้วแปลงเป็น boolean จริง"],
+["export const nonEmptyPatch = schema => schema.partial().refine(data => Object.values(data).some(v => v !== undefined), {...})","แปลง schema สร้างข้อมูลให้เป็นแบบแก้บางส่วน: <code>partial()</code> ทำให้ทุกฟิลด์ไม่บังคับ แล้ว <code>refine</code> กันกรณีส่ง <code>{}</code> เปล่ามาโดยต้องมีอย่างน้อย 1 ฟิลด์"]],
+"product-schema.js":[
+["import {...} from './common-schema.js'","นำเข้ากฎที่ใช้ซ้ำจาก common-schema.js (ชื่อไฟล์ถูกต้อง)"],
+["const nonNegativeInt = z.number().int().min(0).max(2_147_483_647)","จำนวนเต็มไม่ติดลบ ไม่เกินค่าสูงสุดของ INT 32 บิตใน MySQL ใช้กับ ram, storage, stock"],
+["export const productCreateSchema = z.strictObject({","schema ข้อมูลสินค้าใหม่ <code>strictObject</code> ปฏิเสธฟิลด์เกิน เช่น ส่ง <code>id</code> เข้ามาเอง"],
+["  sku: text(50), name: text(150),","ความยาวสูงสุดตรงกับ VarChar ในตาราง (50 และ 150)"],
+["  brandId: idSchema,","id แบรนด์ รับ string หรือ number แล้วแปลงเป็น BigInt"],
+["  category: text(50), price: priceSchema,","หมวดหมู่ และราคา (string รูปแบบเงิน → number)"],
+["  ramGb: nonNegativeInt, storageGb: nonNegativeInt, color: text(50),","ขนาด RAM, ความจุ และสี"],
+["  stockQuantity: nonNegativeInt.optional(), status: text(30).optional(),","ไม่บังคับส่ง ถ้าไม่ส่ง ฐานข้อมูลใช้ค่าเริ่มต้น (0 และ AVAILABLE) ตามที่ประกาศใน schema.prisma"],
+["  releaseDate: dateSchema.nullable().optional(),","วันวางจำหน่าย ส่งเป็น null หรือไม่ส่งเลยก็ได้"],
+["export const productUpdateSchema = nonEmptyPatch(productCreateSchema)","เวอร์ชันแก้บางส่วน แต่ยังไม่มี route ใช้ (PUT ใช้ create schema อยู่)"],
+["export const productQuerySchema = z.strictObject({","schema ของ query สำหรับค้นหารายการ"],
+["  brandId: idSchema.optional(),","กรองด้วยแบรนด์"],
+["  name: text(50, 4).optional(),","ค้นหาชื่อ ต้องยาวอย่างน้อย 4 ตัวอักษร เพื่อกันการค้นกว้างเกินไป"],
+["  color: text(30).optional(), minPrice: priceSchema.optional(), maxPrice: priceSchema.optional(),","กรองสีและช่วงราคา (ราคาส่งเป็นสตริงจาก query แล้วแปลงเป็นตัวเลข)"],
+["  ...paginationFields,","เพิ่ม page และ limit จาก common-schema"],
+["}).refine(q => (q.minPrice !== undefined) === (q.maxPrice !== undefined), {message, path: ['minPrice']})","บังคับว่าต้องส่ง minPrice กับ maxPrice พร้อมกันหรือไม่ส่งทั้งคู่ (ค่า true === true หรือ false === false ผ่าน) และชี้ว่าปัญหาอยู่ที่ฟิลด์ minPrice"],
+[".transform(query => { const {minPrice, maxPrice} = query","หลังตรวจผ่านแล้ว ปรับค่าก่อนส่งให้ route"],
+["  if (minPrice === undefined || maxPrice === undefined) return query","ไม่ได้กรองราคา ส่งคืนตามเดิม"],
+["  if (minPrice > maxPrice) return {...query, minPrice: maxPrice, maxPrice: minPrice}","ถ้าผู้ใช้ใส่ min มากกว่า max จะสลับให้เอง แทนที่จะตอบ error"],
+["  return query","กรณีปกติส่งคืนตามเดิม"]],
+"brand-schema.js":[
+["import {text, paginationFields, booleanQuery, nonEmptyPatch} from './common.schema.js'","บั๊ก: ไฟล์จริงชื่อ <code>common-schema.js</code> (ขีดกลาง) ไม่ใช่จุด ถ้ามีใครนำเข้าไฟล์นี้จะเกิด ERR_MODULE_NOT_FOUND ตอนนี้ยังไม่พังเพราะไม่มีใคร import"],
+["export const brandCreateSchema = z.strictObject({","schema สร้างแบรนด์ ปฏิเสธฟิลด์เกิน"],
+["  name: text(100), countryOfOrigin: text(100),","ชื่อแบรนด์และประเทศต้นกำเนิด ไม่เกิน 100 ตัวอักษร"],
+["  website: z.string().trim().max(255)","เว็บไซต์: ตัดช่องว่าง ยาวไม่เกิน 255"],
+["    .pipe(z.url({ protocol: /^https?$/ }))","ส่งต่อไปตรวจว่าเป็น URL และใช้โปรโตคอล http หรือ https เท่านั้น (กัน javascript: หรือ ftp:)"],
+["    .nullable().optional(),","ส่ง null หรือไม่ส่งก็ได้ (ตรวจ null ก่อนถึงกฎสตริงด้านบน)"],
+["  isActive: z.boolean().optional(),","ถ้าไม่ส่ง ฐานข้อมูลใช้ค่าเริ่มต้น true"],
+["export const brandUpdateSchema = nonEmptyPatch(brandCreateSchema)","เวอร์ชันแก้บางส่วน (ยังไม่มี route ใช้)"],
+["export const brandQuerySchema = z.strictObject({ name, countryOfOrigin, isActive: booleanQuery.optional(), ...paginationFields })","schema ตัวกรอง 3 ฟิลด์พร้อมแบ่งหน้า แต่ brand-route และ brand-service ยังไม่รองรับการกรองหรือแบ่งหน้า จึงยังไม่ได้ใช้"]],
+"brand-route.js":[
+["import * as service from '../services/brand-service.js'","นำเข้าฟังก์ชัน CRUD ของแบรนด์"],
+["const router = express.Router()","สร้าง router ย่อย ผูกที่ <code>/brands</code> ใน app.js"],
+["router.get('/', async (req, res) => { const objects = await service.getAllObjects(); res.json(objects) })","GET /brands คืนแบรนด์ทั้งหมดเป็น array ตรง ๆ ไม่มี pagination และไม่ห่อด้วย <code>apiResponse</code> รูปแบบจึงต่างจาก /products"],
+["router.get('/:id', async (req, res) => { const id = req.params.id","GET /brands/:id ค่า id ที่ได้จาก URL เป็น string และยังไม่ผ่าน validate"],
+["  const object = await service.getObject(id); res.json(object)","ส่ง string เข้า Prisma ซึ่งคาดหวัง bigint หรือ number ตรงนี้น่าจะเกิด error 500 ควรใส่ <code>validate({params: idParamsSchema})</code> เหมือน products ถ้าไม่พบแถวจะตอบ 200 พร้อม <code>null</code>"],
+["router.post('/', async (req, res) => { const object = req.body","POST /brands ใช้ body ดิบ ไม่ผ่าน <code>brandCreateSchema</code> จึงไม่มีการตรวจข้อมูลเลย"],
+["  const result = await service.createObject(object); res.status(201).json({result})","บันทึกแล้วตอบ 201 แต่ห่อเป็น <code>{result: ...}</code> ซึ่งไม่ตรงกับรูปแบบของ endpoint อื่น"],
+["router.put('/:id', async (req, res) => { const id = req.params.id","PUT /brands/:id ปัญหาเรื่อง id เป็น string เหมือน GET"],
+["  const object = await service.updateObject(id, req.body); res.json(object)","ส่ง body ดิบเข้า Prisma ตรง ๆ ฟิลด์ที่ไม่มีในตารางจะทำให้เกิด error 500 (ไม่ใช่ 400)"],
+["router.delete('/:id', async (req, res) => { const id = req.params.id","DELETE /brands/:id"],
+["  await service.removeObject(id); res.status(204).end()","ลบแล้วตอบ 204 ถ้ายังมีสินค้าอ้างอิงแบรนด์นี้ Prisma โยน P2003 ซึ่ง errorHandler แปลงเป็น 409"],
+["export default router","ส่ง router ออกไปให้ app.js"]],
+"brand-service.js":[
+["import {prisma} from '../configs/prisma-client.js'","ใช้ Prisma Client ตัวเดียวกันทั้งแอป"],
+["export async function getObject(id) {","ดึงแบรนด์ 1 รายการ"],
+["  return await prisma.brands.findUnique({ where: {id: id} })","คืน <code>null</code> เมื่อไม่พบ (ต่างจาก product-service ที่โยน 404) การเขียน <code>return await</code> ไม่จำเป็น <code>return</code> เฉย ๆ ก็ได้ผลเหมือนกัน"],
+["export async function getAllObjects() { return await prisma.brands.findMany() }","ดึงทุกแถวไม่มีเงื่อนไขและไม่แบ่งหน้า ถ้าข้อมูลมากจะหนักขึ้นเรื่อย ๆ"],
+["export async function updateObject(id, brand) { return await prisma.brands.update({ where: {id: id}, data: brand }) }","แก้ไขตาม id ถ้าไม่พบ Prisma โยน P2025 → errorHandler ตอบ 404 ถ้าชื่อซ้ำโยน P2002 → 409"],
+["export async function removeObject(id) { return await prisma.brands.delete({ where: {id: id} }) }","ลบตาม id ไม่พบ → P2025 (404) ยังมีสินค้าอ้างอิง → P2003 (409)"],
+["export async function createObject(brand) { return await prisma.brands.create({ data: brand }) }","สร้างแบรนด์ใหม่ คืนแถวที่สร้างพร้อม id ชื่อซ้ำ → P2002 (409)"]]
+};
+const lt=document.getElementById("lineTabs"),ltb=document.getElementById("lineTable");
+function showLn(k){[...lt.children].forEach(b=>b.setAttribute("aria-selected",b.textContent===k));
+ltb.innerHTML="<tr><th>#</th><th>โค้ด</th><th>อธิบาย</th></tr>"+LN[k].map((r,i)=>`<tr><td>${i+1}</td><td><code style=\"white-space:pre-wrap;background:none;padding:0\">${esc(r[0])}</code></td><td>${r[1]}</td></tr>`).join("")}
+Object.keys(LN).forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=k;b.onclick=()=>showLn(k);lt.appendChild(b)});showLn("app.js");
+document.getElementById("theme").onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
+</script>
+</body>
+</html>
