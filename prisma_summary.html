@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prisma ORM — สรุปคำสั่งและข้อควรระวัง</title>
+<style>
+:root{--bg:#f5f7fb;--paper:#fff;--ink:#172033;--muted:#5e6b82;--line:#e3e8f1;--blue:#2457c5;--bluebg:#edf3ff;--green:#16794b;--red:#b42318;--amber:#956000;--code:#111827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1050px;margin:32px auto;padding:0 20px 60px}.hero{background:linear-gradient(135deg,#183b82,#3568cf);color:white;padding:34px;border-radius:18px;margin-bottom:22px}.hero h1{margin:0 0 8px;font-size:2rem}.hero p{margin:0;color:#e5edff}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}nav a{background:white;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--blue);text-decoration:none;font-size:.9rem}
+section,
+h2{font-size:1.45rem;margin:0 0 14px;border-bottom:1px solid var(--line);padding-bottom:9px}h3{font-size:1.1rem;margin:22px 0 8px;color:#244a9a}p{margin:8px 0}ul,ol{padding-left:24px}li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef1f6;padding:2px 5px;border-radius:5px;font-size:.92em}
+pre{background:var(--code);color:#e5e7eb;padding:16px;border-radius:10px;overflow:auto;line-height:1.55;font-size:.9rem}pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.94rem}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}th{background:#f0f4fb}
+.note,.warn,.good{padding:12px 15px;border-radius:9px;margin:12px 0}.note{background:var(--bluebg);border-left:4px solid var(--blue)}.warn{background:#fff7e6;border-left:4px solid #d99a16}.good{background:#eaf8f0;border-left:4px solid var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile{border:1px solid var(--line);border-radius:10px;padding:13px}.tile b{display:block;color:#244a9a}
+.small{color:var(--muted);font-size:.92rem}.pill{display:inline-block;background:#eaf0ff;color:#244a9a;padding:2px 9px;border-radius:99px;font-size:.82rem;font-weight:650}
+.quiz-question:first-of-type{border-top:0}.quiz label{display:block;margin:6px 0;cursor:pointer}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:.9rem}
+@media(max-width:600px){main{padding:0 12px 40px;margin:14px auto}.hero{padding:23px}.hero h1{font-size:1.6rem}section,table{font-size:.85rem}th,td{padding:7px}}
+@media print{body{background:white}main{max-width:none;margin:0;padding:0}.hero{background:#244a9a!important;print-color-adjust:exact}.section,section,nav,pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <span class="pill">Backend · Node.js · Express</span>
+  <h1>Prisma ORM</h1>
+  <p>สรุปคำสั่ง การค้นหา การกรอง Pagination, Relations และข้อควรระวังสำหรับการสอบและใช้งานจริง</p>
+</header>
+<nav>
+<a href="#intro">พื้นฐาน</a><a href="#crud">CRUD</a><a href="#where">Where</a><a href="#search">Search</a><a href="#pagination">Pagination</a><a href="#relations">Relations</a><a href="#transaction">Transaction</a><a href="#validation">Validation</a><a href="#errors">Errors</a><a href="#pitfalls">ข้อควรระวัง</a>
+</nav>
+
+<section id="intro">
+<h2>1. Prisma ORM คืออะไร?</h2>
+<p><b>Prisma ORM (Object-Relational Mapping)</b> เป็นเครื่องมือช่วยให้ JavaScript/TypeScript ติดต่อและจัดการฐานข้อมูลผ่าน Prisma Client โดยไม่ต้องเขียน SQL ทุกคำสั่ง</p>
+<div class="grid">
+<div class="tile"><b>Prisma Schema</b><span class="small">กำหนด Models, Fields และ Relations</span></div>
+<div class="tile"><b>Prisma Client</b><span class="small">API สำหรับ Query ฐานข้อมูล</span></div>
+<div class="tile"><b>Prisma Migrate</b><span class="small">จัดการการเปลี่ยนแปลงโครงสร้างฐานข้อมูล</span></div>
+</div>
+<p>ตัวอย่าง SQL และ Prisma ที่ทำงานใกล้เคียงกัน:</p>
+<pre><code>// SQL
+SELECT * FROM users WHERE id = 1;
+
+// Prisma
+const user = await prisma.user.findUnique({
+  where: { id: 1 }
+});</code></pre>
+</section>
+
+<section id="crud">
+<h2>2. CRUD Operations</h2>
+<h3>CREATE — เพิ่มข้อมูล</h3>
+<pre><code>// เพิ่ม 1 รายการ
+const user = await prisma.user.create({
+  data: {
+    name: "Poom",
+    email: "poom@example.com"
+  }
+});
+
+// เพิ่มหลายรายการ
+const result = await prisma.user.createMany({
+  data: [
+    { name: "A", email: "a@example.com" },
+    { name: "B", email: "b@example.com" }
+  ]
+});</code></pre>
+<div class="warn"><b>ระวัง:</b> <code>createMany()</code> โดยทั่วไปคืนค่าเป็น <code>{ count }</code> ไม่ใช่ Array ของ Record ที่สร้าง</div>
+<h3>READ — อ่านข้อมูล</h3>
+<pre><code>// อ่านหลายรายการ → Array
+const users = await prisma.user.findMany();
+
+// ค้นหาด้วย Unique / Primary Key → Object หรือ null
+const user = await prisma.user.findUnique({
+  where: { id: 1 }
+});
+
+// ดึงรายการแรกที่ตรงเงื่อนไข → Object หรือ null
+const firstUser = await prisma.user.findFirst({
+  where: { name: "Poom" }
+});</code></pre>
+<table><tr><th>Method</th><th>การทำงาน</th><th>ผลลัพธ์ทั่วไป</th></tr>
+<tr><td><code>findMany()</code></td><td>อ่านหลายรายการ</td><td>Array</td></tr>
+<tr><td><code>findUnique()</code></td><td>ค้นหาด้วย Unique Field</td><td>Object หรือ null</td></tr>
+<tr><td><code>findFirst()</code></td><td>อ่านรายการแรกที่ตรงเงื่อนไข</td><td>Object หรือ null</td></tr></table>
+<h3>UPDATE — แก้ไขข้อมูล</h3>
+<pre><code>// แก้ไข 1 รายการ
+const user = await prisma.user.update({
+  where: { id: 1 },
+  data: { name: "New Name" }
+});
+
+// แก้ไขหลายรายการ
+const result = await prisma.user.updateMany({
+  where: { status: "INACTIVE" },
+  data: { status: "ACTIVE" }
+});</code></pre>
+<div class="warn"><b>ระวัง:</b> <code>update()</code> จะ Error หากไม่พบ Record ส่วน <code>updateMany()</code> คืน <code>{ count: 0 }</code> เมื่อไม่มีรายการตรงเงื่อนไข</div>
+<h3>DELETE — ลบข้อมูล</h3>
+<pre><code>// ลบ 1 รายการ
+await prisma.user.delete({
+  where: { id: 1 }
+});
+
+// ลบหลายรายการ
+const result = await prisma.user.deleteMany({
+  where: { status: "INACTIVE" }
+});</code></pre>
+<div class="warn"><b>ระวังมาก:</b> การเรียก <code>deleteMany()</code> โดยไม่ใส่ <code>where</code> อาจลบข้อมูลทุก Record ใน Model นั้น</div>
+</section>
+
+<section id="where">
+<h2>3. WHERE — เงื่อนไขการกรอง</h2>
+<h3>Comparison Operators</h3>
+<table><tr><th>Operator</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr>
+<tr><td><code>equals</code></td><td>เท่ากับ</td><td><code>{ age: { equals: 20 } }</code></td></tr>
+<tr><td><code>not</code></td><td>ไม่เท่ากับ / ไม่ตรง</td><td><code>{ age: { not: 20 } }</code></td></tr>
+<tr><td><code>gt</code></td><td>มากกว่า</td><td><code>{ age: { gt: 20 } }</code></td></tr>
+<tr><td><code>gte</code></td><td>มากกว่าหรือเท่ากับ</td><td><code>{ age: { gte: 20 } }</code></td></tr>
+<tr><td><code>lt</code></td><td>น้อยกว่า</td><td><code>{ age: { lt: 20 } }</code></td></tr>
+<tr><td><code>lte</code></td><td>น้อยกว่าหรือเท่ากับ</td><td><code>{ age: { lte: 20 } }</code></td></tr>
+<tr><td><code>in</code></td><td>อยู่ในรายการ</td><td><code>{ id: { in: [1, 2, 3] } }</code></td></tr>
+<tr><td><code>notIn</code></td><td>ไม่อยู่ในรายการ</td><td><code>{ id: { notIn: [1, 2] } }</code></td></tr></table>
+<pre><code>// อายุระหว่าง 18 ถึง 30 ปี (รวมขอบเขต)
+const users = await prisma.user.findMany({
+  where: {
+    age: {
+      gte: 18,
+      lte: 30
+    }
+  }
+});</code></pre>
+<h3>Logical Operators</h3>
+<table><tr><th>Operator</th><th>ความหมาย</th></tr><tr><td><code>AND</code></td><td>ต้องตรงทุกเงื่อนไข</td></tr><tr><td><code>OR</code></td><td>ตรงอย่างน้อยหนึ่งเงื่อนไข</td></tr><tr><td><code>NOT</code></td><td>ไม่ตรงกับเงื่อนไข</td></tr></table>
+<pre><code>// AND
+where: {
+  AND: [
+    { age: { gte: 18 } },
+    { status: "ACTIVE" }
+  ]
+}
+
+// OR
+where: {
+  OR: [
+    { name: { contains: "Poom" } },
+    { email: { contains: "Poom" } }
+  ]
+}
+
+// NOT
+where: {
+  NOT: { status: "INACTIVE" }
+}</code></pre>
+<div class="good"><b>จำ:</b> เงื่อนไขหลาย Field ที่อยู่ระดับบนสุดของ <code>where</code> จะเชื่อมด้วย AND โดยปริยาย</div>
+</section>
+
+<section id="search">
+<h2>4. SEARCH — ค้นหาข้อความ</h2>
+<table><tr><th>Operator</th><th>ความหมาย</th></tr><tr><td><code>contains</code></td><td>มีข้อความนี้อยู่</td></tr><tr><td><code>startsWith</code></td><td>ขึ้นต้นด้วยข้อความนี้</td></tr><tr><td><code>endsWith</code></td><td>ลงท้ายด้วยข้อความนี้</td></tr></table>
+<pre><code>// ค้นหาจากชื่อ
+const users = await prisma.user.findMany({
+  where: {
+    name: { contains: "poom" }
+  }
+});
+
+// ค้นหาหลาย Fields: ชื่อ หรือ Email
+const users = await prisma.user.findMany({
+  where: {
+    OR: [
+      { name: { contains: search } },
+      { email: { contains: search } }
+    ]
+  }
+});</code></pre>
+<div class="warn"><b>ข้อผิดพลาดที่พบบ่อย:</b> ถ้าเขียน <code>OR: [{ name: ..., email: ... }]</code> จะเป็น AND ภายใน Object เดียว ไม่ใช่ OR ต้องแยกเป็น Object คนละตัวใน Array</div>
+<h3>Case Sensitivity</h3>
+<pre><code>// ตัวอย่างสำหรับ Provider ที่รองรับ เช่น PostgreSQL
+where: {
+  name: {
+    contains: search,
+    mode: "insensitive"
+  }
+}</code></pre>
+<div class="note"><b>MySQL:</b> Prisma ไม่รองรับ <code>mode: "insensitive"</code> แบบ PostgreSQL การค้นหาแยกตัวพิมพ์เล็ก/ใหญ่ขึ้นอยู่กับ Collation ของ Column</div>
+</section>
+
+<section id="pagination">
+<h2>5. PAGINATION — การแบ่งหน้า</h2>
+<p><code>skip</code> = จำนวนรายการที่ข้าม · <code>take</code> = จำนวนรายการที่ดึง</p>
+<div class="note"><b>สูตร:</b> <code>skip = (page - 1) * limit</code></div>
+<pre><code>const page = 2;
+const limit = 10;
+
+const users = await prisma.user.findMany({
+  skip: (page - 1) * limit,
+  take: limit,
+  orderBy: { id: "asc" }
+});</code></pre>
+<h3>Pagination + Count</h3>
+<pre><code>const where = { status: "ACTIVE" };
+
+const [users, totalItems] = await prisma.$transaction([
+  prisma.user.findMany({
+    where,
+    skip: (page - 1) * limit,
+    take: limit,
+    orderBy: { id: "asc" }
+  }),
+  prisma.user.count({ where })
+]);
+
+const totalPages = Math.ceil(totalItems / limit);</code></pre>
+<div class="warn"><b>ระวัง:</b> <code>req.query</code> จาก Express เป็น String ต้องแปลงและ Validate ก่อนใช้ และควรกำหนด <code>orderBy</code> ที่มีลำดับแน่นอนเพื่อให้ Pagination เสถียร</div>
+</section>
+
+<section id="sorting">
+<h2>6. ORDER BY — การเรียงข้อมูล</h2>
+<pre><code>// ใหม่ไปเก่า
+orderBy: { createdAt: "desc" }
+
+// เรียงหลาย Fields
+orderBy: [
+  { status: "asc" },
+  { createdAt: "desc" }
+]</code></pre>
+<table><tr><th>ค่า</th><th>ความหมาย</th></tr><tr><td><code>asc</code></td><td>น้อยไปมาก / A-Z / เก่าไปใหม่</td></tr><tr><td><code>desc</code></td><td>มากไปน้อย / Z-A / ใหม่ไปเก่า</td></tr></table>
+<div class="warn">หากรับชื่อ Field สำหรับเรียงจากผู้ใช้ ให้ตรวจสอบด้วย Allowlist อย่านำค่าใด ๆ จากผู้ใช้ไปใส่ใน <code>orderBy</code> โดยตรง</div>
+</section>
+
+<section id="relations">
+<h2>7. RELATIONS — ความสัมพันธ์ระหว่างตาราง</h2>
+<p>ตัวอย่าง Country และ City แบบ One-to-Many (1:N): ประเทศหนึ่งมีหลายเมือง และแต่ละเมืองอ้างอิงประเทศผ่าน Foreign Key</p>
+<pre><code>model countries {
+  id      Int     @id @default(autoincrement())
+  name    String
+  cities  cities[]
+}
+
+model cities {
+  id         Int       @id @default(autoincrement())
+  name       String
+  country_id Int
+  country    countries @relation(fields: [country_id], references: [id])
+}</code></pre>
+<h3>include — ดึงข้อมูล Relation</h3>
+<pre><code>const countries = await prisma.countries.findMany({
+  include: {
+    cities: true
+  }
+});</code></pre>
+<h3>select — เลือกเฉพาะ Fields</h3>
+<pre><code>const countries = await prisma.countries.findMany({
+  select: {
+    id: true,
+    name: true
+  }
+});</code></pre>
+<div class="warn"><code>select</code> และ <code>include</code> ไม่สามารถใช้ร่วมกันที่ระดับเดียวกันของ Query เดียวกันได้</div>
+<h3>Relation Filters</h3>
+<table><tr><th>Operator</th><th>ความหมาย</th></tr><tr><td><code>some</code></td><td>มี Relation อย่างน้อยหนึ่งรายการที่ตรงเงื่อนไข</td></tr><tr><td><code>none</code></td><td>ไม่มี Relation รายการใดตรงเงื่อนไข</td></tr><tr><td><code>every</code></td><td>Relation ทุกรายการตรงเงื่อนไข</td></tr></table>
+<pre><code>// ประเทศที่มีเมืองอย่างน้อย 1 เมือง
+where: {
+  cities: { some: {} }
+}
+
+// ประเทศที่ไม่มีเมือง
+where: {
+  cities: { none: {} }
+}
+
+// ประเทศที่มีเมืองชื่อ Bangkok
+where: {
+  cities: {
+    some: {
+      name: { contains: "Bangkok" }
+    }
+  }
+}
+
+// ทุกเมืองมีประชากรมากกว่า 100,000
+where: {
+  cities: {
+    every: {
+      population: { gt: 100000 }
+    }
+  }
+}</code></pre>
+<div class="warn"><b>ระวัง every:</b> เงื่อนไข <code>every</code> เป็นจริงได้เมื่อไม่มี Relation เลย หากต้องการบังคับว่าต้องมีเมืองอย่างน้อยหนึ่งเมืองด้วย ให้ใช้ <code>some: {}</code> ร่วมกับ <code>every</code></div>
+<p><b>จำให้แม่น:</b> <code>where</code> ใช้กรอง Relation ส่วน <code>include</code> ใช้ดึงข้อมูล Relation กลับมา ทั้งสองอย่างทำหน้าที่ต่างกัน</p>
+</section>
+
+<section id="transaction">
+<h2>8. TRANSACTION — ทำหลาย Query ร่วมกัน</h2>
+<h3>Array Transaction</h3>
+<pre><code>const [users, total] = await prisma.$transaction([
+  prisma.user.findMany(),
+  prisma.user.count()
+]);</code></pre>
+<p>เหมาะกับ Query หลายคำสั่งที่ไม่ต้องนำผลลัพธ์ของคำสั่งก่อนหน้าไปใช้สร้างคำสั่งถัดไป</p>
+<h3>Interactive Transaction</h3>
+<pre><code>const result = await prisma.$transaction(async (tx) => {
+  const user = await tx.user.create({
+    data: {
+      name: "Poom",
+      email: "poom@example.com"
+    }
+  });
+
+  const profile = await tx.profile.create({
+    data: { userId: user.id }
+  });
+
+  return { user, profile };
+});</code></pre>
+<p>เหมาะกับหลายคำสั่งที่ต้องทำต่อเนื่องกันโดยใช้ผลลัพธ์ก่อนหน้า</p>
+<div class="good">หากคำสั่งภายใน Transaction ล้มเหลว Transaction จะถูกยกเลิกและการเปลี่ยนแปลงภายใน Transaction นั้นจะ Rollback</div>
+</section>
+
+<section id="aggregate">
+<h2>9. AGGREGATION — การคำนวณข้อมูล</h2>
+<table><tr><th>Method</th><th>หน้าที่</th></tr><tr><td><code>count()</code></td><td>นับจำนวน Record</td></tr><tr><td><code>aggregate()</code></td><td>คำนวณ เช่น AVG, SUM, MIN, MAX</td></tr><tr><td><code>groupBy()</code></td><td>จัดกลุ่มข้อมูล</td></tr></table>
+<pre><code>// นับผู้ใช้ ACTIVE
+const total = await prisma.user.count({
+  where: { status: "ACTIVE" }
+});
+
+// คำนวณอายุ
+const result = await prisma.user.aggregate({
+  _avg: { age: true },
+  _max: { age: true },
+  _min: { age: true }
+});
+
+// จัดกลุ่มตาม status
+const groups = await prisma.user.groupBy({
+  by: ["status"],
+  _count: { id: true }
+});</code></pre>
+</section>
+
+<section id="validation">
+<h2>10. VALIDATION — ตรวจสอบข้อมูลก่อนบันทึก</h2>
+<p>Prisma ช่วยตรวจสอบชนิดข้อมูลและข้อจำกัดของฐานข้อมูล แต่ไม่ได้แทนที่การ Validate Input จากผู้ใช้ทั้งหมด</p>
+<pre><code>const { name, email, age } = req.body;
+
+if (!name || !email || age === undefined) {
+  return res.status(400).json({
+    message: "Missing required fields"
+  });
+}
+
+if (typeof age !== "number" || age < 0) {
+  return res.status(400).json({
+    message: "Invalid age"
+  });
+}</code></pre>
+<ul><li>ตรวจ Required Fields และ Data Types</li><li>ตรวจรูปแบบ Email</li><li>ตรวจตัวเลข ค่าติดลบ และช่วงที่อนุญาต</li><li>ตรวจ Foreign Key และ Unique Fields</li><li>Validate Query Parameters เช่น page, limit, search</li><li>อย่าเชื่อถือข้อมูลจาก Frontend เพียงอย่างเดียว</li></ul>
+</section>
+
+<section id="errors">
+<h2>11. ERROR HANDLING — จัดการ Error</h2>
+<table><tr><th>Error Code</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr><tr><td><code>P2002</code></td><td>Unique Constraint Failed</td><td>Email ซ้ำ</td></tr><tr><td><code>P2003</code></td><td>Foreign Key Constraint Failed</td><td>Foreign Key ไม่ถูกต้อง</td></tr><tr><td><code>P2025</code></td><td>Record Not Found</td><td>Update/Delete ไม่พบข้อมูล</td></tr><tr><td><code>P2000</code></td><td>Value too long</td><td>ข้อมูลยาวเกิน Column</td></tr></table>
+<pre><code>try {
+  const user = await prisma.user.create({
+    data: {
+      name: "Poom",
+      email: "poom@example.com"
+    }
+  });
+
+  res.status(201).json(user);
+} catch (error) {
+  if (error.code === "P2002") {
+    return res.status(409).json({
+      message: "Email already exists"
+    });
+  }
+
+  res.status(500).json({
+    message: "Internal Server Error"
+  });
+}</code></pre>
+<div class="warn">ในระบบจริงควรตรวจชนิด Error ด้วย <code>instanceof Prisma.PrismaClientKnownRequestError</code> และไม่ส่ง Stack Trace หรือรายละเอียด Database ให้ผู้ใช้โดยตรง</div>
+</section>
+
+<section id="pitfalls">
+<h2>12. ข้อควรระวังที่พบบ่อย</h2>
+<table><tr><th>#</th><th>จุดที่ต้องระวัง</th><th>แนวทาง</th></tr>
+<tr><td>1</td><td><code>req.query</code> เป็น String</td><td>แปลงและ Validate Number ก่อนใช้</td></tr>
+<tr><td>2</td><td>OR เขียนผิดโครงสร้าง</td><td>แยกแต่ละเงื่อนไขเป็น Object คนละตัว</td></tr>
+<tr><td>3</td><td>AND ระดับบนสุด</td><td>หลาย Field ใน where จะ AND กันโดยปริยาย</td></tr>
+<tr><td>4</td><td>findUnique</td><td>ใช้กับ Unique Field หรือ Primary Key</td></tr>
+<tr><td>5</td><td>update / delete</td><td>อาจ Error หากไม่พบ Record</td></tr>
+<tr><td>6</td><td>updateMany</td><td>คืน count ไม่ใช่ Array ของ Record</td></tr>
+<tr><td>7</td><td>include กับ select</td><td>ไม่ใช้ร่วมกันในระดับเดียวกัน</td></tr>
+<tr><td>8</td><td>some / none / every</td><td>ใช้กับ List Relation</td></tr>
+<tr><td>9</td><td>skip / take</td><td>ป้องกันค่าติดลบ, NaN และ limit สูงเกินไป</td></tr>
+<tr><td>10</td><td>Search บน MySQL</td><td>ระวัง mode: insensitive ซึ่งไม่รองรับ</td></tr>
+<tr><td>11</td><td>Pagination + Count</td><td>ใช้ where ชุดเดียวกันทั้งสอง Query</td></tr>
+<tr><td>12</td><td>deleteMany ไม่มี where</td><td>อาจลบทุก Record ใน Model</td></tr>
+<tr><td>13</td><td>orderBy จากผู้ใช้</td><td>ตรวจชื่อ Field ด้วย Allowlist</td></tr>
+<tr><td>14</td><td>every กับ Relation ว่าง</td><td>ใช้ some ร่วมด้วยหากต้องมี Relation อย่างน้อยหนึ่งรายการ</td></tr>
+</table>
+</section>
+
+<section>
+<h2>13. ตารางจำคำสั่งแบบรวดเร็ว</h2>
+<table><tr><th>หมวด</th><th>คำสั่ง</th><th>หน้าที่</th></tr>
+<tr><td>Create</td><td><code>create()</code>, <code>createMany()</code></td><td>เพิ่มข้อมูล</td></tr>
+<tr><td>Read</td><td><code>findMany()</code>, <code>findUnique()</code>, <code>findFirst()</code></td><td>อ่านข้อมูล</td></tr>
+<tr><td>Update</td><td><code>update()</code>, <code>updateMany()</code></td><td>แก้ไขข้อมูล</td></tr>
+<tr><td>Delete</td><td><code>delete()</code>, <code>deleteMany()</code></td><td>ลบข้อมูล</td></tr>
+<tr><td>Search</td><td><code>contains</code>, <code>startsWith</code>, <code>endsWith</code></td><td>ค้นหาข้อความ</td></tr>
+<tr><td>Filter</td><td><code>where</code>, <code>AND</code>, <code>OR</code>, <code>NOT</code></td><td>กรองข้อมูล</td></tr>
+<tr><td>Compare</td><td><code>gt</code>, <code>gte</code>, <code>lt</code>, <code>lte</code>, <code>in</code></td><td>เปรียบเทียบค่า</td></tr>
+<tr><td>Pagination</td><td><code>skip</code>, <code>take</code></td><td>แบ่งหน้า</td></tr>
+<tr><td>Sorting</td><td><code>orderBy</code></td><td>เรียงข้อมูล</td></tr>
+<tr><td>Relation</td><td><code>include</code>, <code>select</code>, <code>some</code>, <code>none</code>, <code>every</code></td><td>จัดการความสัมพันธ์</td></tr>
+<tr><td>Aggregate</td><td><code>count()</code>, <code>aggregate()</code>, <code>groupBy()</code></td><td>คำนวณและจัดกลุ่ม</td></tr>
+<tr><td>Transaction</td><td><code>$transaction()</code></td><td>ทำหลาย Query ร่วมกัน</td></tr>
+</table>
+</section>
+
+<footer>Prisma ORM — Backend Study Notes</footer>
+</main>
+</body>
+</html>

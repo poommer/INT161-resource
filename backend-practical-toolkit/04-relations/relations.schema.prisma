@@ -1,0 +1,32 @@
+// EXAMPLE MODEL DEFINITIONS ONLY.
+// Merge these models into your existing schema.prisma.
+// Keep your own generator and datasource blocks.
+
+model Country {
+  id     Int    @id @default(autoincrement())
+  name   String
+  cities City[]
+}
+
+model City {
+  id        Int     @id @default(autoincrement())
+  name      String
+  countryId Int
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@index([countryId])
+}
+
+// Implicit many-to-many relation.
+// Prisma creates/manages the join table for this relation.
+model Student {
+  id      Int      @id @default(autoincrement())
+  name    String
+  courses Course[]
+}
+
+model Course {
+  id       Int       @id @default(autoincrement())
+  title    String
+  students Student[]
+}
