@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INT 161 | สรุป Backend Development ก่อนสอบ</title>
+<style>
+:root{--ink:#172033;--muted:#5b6475;--line:#dce2ec;--paper:#fff;--bg:#f3f6fb;--blue:#2457a7;--blue2:#eaf1ff;--teal:#087e78;--teal2:#e6f6f3;--orange:#a75b12;--orange2:#fff3e4;--red:#a83232;--red2:#fff0f0;--code:#101827}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.72}
+header{background:linear-gradient(120deg,#122b52,#2457a7);color:#fff;padding:42px 22px 34px}
+.hero{max-width:1100px;margin:auto}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;opacity:.8;font-weight:700}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.2;margin:.45rem 0}.hero p{max-width:760px;color:#e3ebfa;margin:.7rem 0 0}
+.wrap{max-width:1100px;margin:24px auto;padding:0 18px 60px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px}
+nav{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+nav strong{display:block;margin-bottom:8px}nav a{display:block;color:#34445e;text-decoration:none;padding:7px 9px;border-radius:8px;font-size:.92rem}nav a:hover{background:var(--blue2);color:var(--blue)}
+main{min-width:0}.intro,.chapter,.quick{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 5px 20px #1a31500a}
+h2{font-size:1.65rem;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+h3{font-size:1.15rem;margin:24px 0 8px;color:#1d3e70}h4{margin:16px 0 6px}
+p{margin:8px 0}ul,ol{padding-left:1.35rem}li{margin:4px 0}
+.tag{display:inline-block;background:var(--blue2);color:var(--blue);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;margin:2px 4px 2px 0}
+.note,.warn,.exam{padding:13px 15px;border-radius:10px;margin:13px 0}
+.note{background:var(--teal2);border-left:4px solid var(--teal)}.warn{background:var(--orange2);border-left:4px solid var(--orange)}.exam{background:var(--red2);border-left:4px solid var(--red)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.94rem}th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{background:#edf2fa}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf1f7;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);color:#e7edf8;padding:16px;border-radius:10px;overflow:auto;line-height:1.55;font-size:.88rem}pre code{background:none;color:inherit;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini{border:1px solid var(--line);border-radius:11px;padding:13px}.mini b{color:#244d87}
+.kbd{display:inline-block;border:1px solid #bbc5d4;border-bottom-width:3px;border-radius:5px;padding:0 6px;font-family:monospace;background:#fff}
+footer{color:var(--muted);font-size:.88rem;text-align:center;padding:18px}
+button{border:0;background:#fff;color:#214c89;border:1px solid #b9c9e3;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:650}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:850px){.wrap{grid-template-columns:1fr}nav{position:relative;top:auto;max-height:none}.grid{grid-template-columns:1fr}}
+@media print{body{background:#fff;font-size:10pt}.wrap{display:block;max-width:none;margin:0;padding:0}nav,.actions{display:none}header{padding:20px;background:#fff;color:#111;border-bottom:2px solid #222}.hero p{color:#333}.chapter,.intro,.quick{box-shadow:none;border:0;border-radius:0;padding:12px 0;break-inside:avoid}h2{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit;text-decoration:none}footer{display:none}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="eyebrow">INT 161 · Basic Backend Development</div>
+<h1>สรุปเนื้อหาแบบละเอียด<br>และโน้ตก่อนสอบ</h1>
+<p>ครอบคลุม 4 เอกสาร: Prisma ORM & CRUD, JWT Authentication & Authorization, Input Validation ด้วย Zod และ Prisma Filtering / Sorting / Pagination</p>
+<div class="actions"><button onclick="window.print()">พิมพ์ / Save as PDF</button><button onclick="document.querySelectorAll('details').forEach(x=>x.open=true)">เปิดตัวอย่างทั้งหมด</button><button onclick="document.querySelectorAll('details').forEach(x=>x.open=false)">ย่อตัวอย่างทั้งหมด</button></div>
+</div></header>
+<div class="wrap">
+<nav>
+<strong>สารบัญ</strong>
+<a href="#overview">ภาพรวมก่อนอ่าน</a>
+<a href="#prisma">1. Prisma ORM & CRUD</a>
+<a href="#jwt">2. JWT Authentication</a>
+<a href="#authorization">3. Authorization</a>
+<a href="#validation">4. Input Validation / Zod</a>
+<a href="#filter">5. Filtering & Sorting</a>
+<a href="#pagination">6. Pagination</a>
+<a href="#relations">7. Relations / include / select</a>
+<a href="#status">8. HTTP Status Codes</a>
+<a href="#compare">ตารางเปรียบเทียบจำสอบ</a>
+<a href="#practice">แนวคิดโจทย์ปฏิบัติ</a>
+<a href="#lastminute">โน้ต 10 นาทีก่อนสอบ</a>
+<a href="#glossary">ศัพท์สำคัญ</a>
+</nav>
+<main>
+<section class="intro" id="overview">
+<h2>ภาพรวม: ข้อสอบกำลังวัดอะไร</h2>
+<p>เนื้อหาทั้ง 4 ชุดเชื่อมกันเป็นการทำ REST API ที่รับข้อมูล ตรวจสอบสิทธิ์ ตรวจสอบความถูกต้อง แล้วจึงอ่านหรือเขียนฐานข้อมูล</p>
+<div class="grid">
+<div class="mini"><b>Prisma ORM</b><br>เชื่อมแอปกับฐานข้อมูลและทำ CRUD ผ่าน Prisma Client</div>
+<div class="mini"><b>JWT Authentication</b><br>ตรวจสอบว่าผู้เรียก API เป็นใคร</div>
+<div class="mini"><b>Authorization</b><br>ตรวจสอบว่าผู้ใช้มีสิทธิ์ทำอะไร</div>
+<div class="mini"><b>Validation</b><br>ตรวจข้อมูลจาก request ก่อนเข้า Controller / Database</div>
+<div class="mini"><b>Filtering & Sorting</b><br>เลือกเฉพาะข้อมูลที่ตรงเงื่อนไขและเรียงลำดับ</div>
+<div class="mini"><b>Pagination & Relations</b><br>แบ่งผลลัพธ์เป็นหน้าและดึงข้อมูลที่เกี่ยวข้อง</div>
+</div>
+<div class="note"><b>ลำดับความคิดของ API:</b> Request → Middleware (Authentication / Validation) → Controller → Service / Repository → Prisma Client → Database → Response</div>
+<p><b>ขอบเขตเอกสาร:</b> สรุปนี้ยึดเนื้อหาจาก PDF ที่แนบมาเป็นหลัก จุดที่เอกสารกล่าวถึงแต่ไม่ได้ลงรายละเอียด เช่น ตัวอย่าง Cursor Pagination แบบเต็ม จะระบุไว้ว่าเอกสารไม่ได้ให้ตัวอย่างขั้นตอนเต็ม ไม่แต่งเป็นเนื้อหาจากสไลด์</p>
+</section>
+
+<section class="chapter" id="prisma">
+<h2>1. Prisma ORM และการสร้าง CRUD REST API</h2>
+<span class="tag">ORM</span><span class="tag">Schema</span><span class="tag">Prisma Client</span><span class="tag">CRUD</span>
+<h3>1.1 ORM คืออะไร</h3>
+<p><b>ORM (Object-Relational Mapping)</b> เป็นแนวทางที่ช่วยให้โปรแกรมทำงานกับข้อมูลในฐานข้อมูลผ่าน Model / Object แทนการเขียน SQL โดยตรงทุกครั้ง</p>
+<p><b>Prisma ORM</b> เป็น Open-source ORM สำหรับงาน Backend โดยเฉพาะ Node.js และ TypeScript โดย Prisma Client สร้าง Query API จาก Schema ให้เรียกใช้ได้</p>
+<h3>1.2 ส่วนประกอบสำคัญของ Prisma</h3>
+<table><tr><th>ส่วนประกอบ</th><th>หน้าที่</th><th>จำง่าย</th></tr>
+<tr><td><b>Prisma Client</b></td><td>Query builder ที่ generate อัตโนมัติและมี type-safety ใช้ส่งคำสั่งอ่าน/เขียนฐานข้อมูล</td><td>ตัวสั่ง Query</td></tr>
+<tr><td><b>Prisma Migrate</b></td><td>ระบบจัดการ Database Migration</td><td>จัดการการเปลี่ยน Schema ฐานข้อมูล</td></tr>
+<tr><td><b>Prisma Studio</b></td><td>GUI สำหรับดูและแก้ไขข้อมูลในฐานข้อมูล</td><td>หน้าจอดูข้อมูล</td></tr>
+<tr><td><b>Prisma Schema</b></td><td>กำหนด Model, การเชื่อมต่อฐานข้อมูล และ Generator</td><td>พิมพ์เขียวข้อมูล</td></tr></table>
+<h3>1.3 Layered System</h3>
+<p>REST API ถูกแบ่งเป็นชั้น (Layers) แต่ละชั้นมีหน้าที่เฉพาะ ช่วยให้ระบบยืดหยุ่น ขยายระบบได้ และแยกความรับผิดชอบ (Separation of Concerns)</p>
+<table><tr><th>Layer</th><th>องค์ประกอบในภาพ</th><th>หน้าที่โดยสรุป</th></tr>
+<tr><td>Presentation Layer</td><td>Controller</td><td>รับ Request และจัดการ Response</td></tr>
+<tr><td>Business Logic Layer</td><td>Service</td><td>จัดการกฎและขั้นตอนทางธุรกิจ</td></tr>
+<tr><td>Persistence Layer</td><td>Repository</td><td>ติดต่อและจัดการข้อมูลในฐานข้อมูล</td></tr></table>
+<p>ภาพ Layered System อยู่ใน PDF Prisma หน้า 3 โดยแสดง Front-End ติดต่อ Controller แล้วไหลต่อไป Service และ Repository ก่อนถึงฐานข้อมูล</p>
+<h3>1.4 Prisma Schema / Data Model</h3>
+<ul><li><b>Data model</b> คือชุดของ Models</li><li>Model ใน Relational Database แทน Table ส่วนใน MongoDB แทน Collection</li><li>Model เป็นพื้นฐานให้ Prisma Client สร้าง Query API</li><li>สร้าง Data Model ได้ 2 วิธี: เขียน Model เองแล้วใช้ Prisma Migrate หรือ Introspect โครงสร้างจากฐานข้อมูลเดิม</li><li>เมื่อกำหนด Model แล้วจึง Generate Prisma Client เพื่อใช้ CRUD และ Query อื่น ๆ</li></ul>
+<details><summary>ตัวอย่างโครงสร้าง schema.prisma จากเอกสาร</summary>
+<pre><code>generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model brands {
+  id              BigInt   @id @default(autoincrement())
+  name            String   @unique(map: "name") @db.VarChar(100)
+  countryOfOrigin String   @db.VarChar(100) @map("country_of_origin")
+  website         String?  @db.VarChar(255)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime? @db.Timestamp(0) @map("created_at")
+}</code></pre>
+<p><b>อ่าน Schema:</b> <code>model brands</code> คือ Model, <code>id</code> เป็น Primary Key, <code>@default(autoincrement())</code> ให้เพิ่มค่าอัตโนมัติ, <code>@unique</code> กำหนดค่าห้ามซ้ำ, <code>String?</code> เป็นฟิลด์ที่รับค่า null ได้, <code>@map</code> ใช้ map ชื่อฟิลด์กับชื่อคอลัมน์ในฐานข้อมูล</p>
+</details>
+<h3>1.5 การตั้งค่าการเชื่อมต่อฐานข้อมูล</h3>
+<p>เอกสารยกตัวอย่างการเก็บ Connection String ในไฟล์ <code>.env</code> ด้วยตัวแปร <code>DATABASE_URL</code> และกำหนด Provider เป็น MySQL ใน Schema ส่วนไฟล์ config กำหนดตำแหน่ง Schema, Migration และอ่าน URL จาก Environment Variable</p>
+<pre><code># .env (ตัวอย่างรูปแบบจากเอกสาร)
+DATABASE_URL="mysql://USER:PASSWORD@localhost:3306/DATABASE_NAME"
+
+# ติดตั้งแพ็กเกจตามตัวอย่างในเอกสาร
+npm install prisma
+npm install @prisma/client
+npm install @prisma/adapter-mariadb mariadb
+npx prisma init
+
+# หลังแก้ไข Data Model
+npx prisma generate</code></pre>
+<div class="warn"><b>ข้อควรระวัง:</b> อย่าใส่รหัสผ่านจริงลงใน Source Code หรือแชร์ไฟล์ .env และรูปแบบ Config / Adapter อาจขึ้นกับ Prisma version และการตั้งค่าโปรเจกต์ เอกสารเป็นตัวอย่างการใช้งานที่สอนในชั้นเรียน</div>
+<h3>1.6 สร้าง Prisma Client</h3>
+<p>หลังติดตั้งและกำหนด Schema ให้ Generate Client จากนั้นสร้าง Prisma Client instance เพื่อใช้ Query ฐานข้อมูล ตัวอย่างในเอกสารใช้ MariaDB adapter และอ่านค่าการเชื่อมต่อจาก Environment Variables</p>
+<pre><code>import 'dotenv/config'
+import { PrismaMariaDb } from '@prisma/adapter-mariadb'
+import { PrismaClient } from '../generated/prisma/client.ts'
+
+const adapter = new PrismaMariaDb({
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME || 'mobile_distributor',
+  connectionLimit: 5,
+})
+
+export const prisma = new PrismaClient({ adapter })</code></pre>
+<h3>1.7 CRUD ที่ต้องจำ</h3>
+<table><tr><th>งาน</th><th>Method</th><th>ความหมาย</th></tr>
+<tr><td>Create</td><td><code>create()</code></td><td>สร้าง 1 record</td></tr>
+<tr><td>Create</td><td><code>createMany()</code></td><td>สร้างหลาย records</td></tr>
+<tr><td>Read</td><td><code>findUnique()</code></td><td>ค้นหา 1 record ด้วย unique field เช่น id หรือ email</td></tr>
+<tr><td>Read</td><td><code>findFirst()</code></td><td>คืน record แรกที่ตรงเงื่อนไข</td></tr>
+<tr><td>Read</td><td><code>findMany()</code></td><td>คืนหลาย records ที่ตรงเงื่อนไข</td></tr>
+<tr><td>Update</td><td><code>update()</code></td><td>แก้ไข 1 record</td></tr>
+<tr><td>Update</td><td><code>updateMany()</code></td><td>แก้ไขหลาย records ที่ตรงเงื่อนไข</td></tr>
+<tr><td>Update / Create</td><td><code>upsert()</code></td><td>ถ้ามี record ให้ update ถ้าไม่มีให้ create</td></tr>
+<tr><td>Delete</td><td><code>delete()</code></td><td>ลบ 1 record</td></tr>
+<tr><td>Delete</td><td><code>deleteMany()</code></td><td>ลบหลาย records ที่ตรงเงื่อนไข</td></tr></table>
+<details open><summary>ตัวอย่าง CRUD จำรูปแบบ where / data</summary>
+<pre><code>// CREATE
+await prisma.user.create({
+  data: { name: 'Alice', email: 'alice@example.com' }
+})
+
+// READ: unique
+await prisma.user.findUnique({
+  where: { id: 1 }
+})
+
+// READ: many
+await prisma.user.findMany({
+  where: { name: 'Alice' }
+})
+
+// UPDATE
+await prisma.user.update({
+  where: { id: 1 },
+  data: { name: 'Alice Updated' }
+})
+
+// UPSERT
+await prisma.user.upsert({
+  where: { email: 'test@example.com' },
+  update: { name: 'Tester' },
+  create: { name: 'Tester', email: 'test@example.com' }
+})
+
+// DELETE
+await prisma.user.delete({
+  where: { id: 1 }
+})</code></pre>
+</details>
+<div class="exam"><b>จุดออกสอบ:</b> แยก <code>findUnique</code> / <code>findFirst</code> / <code>findMany</code> ให้ได้ และจำว่า <code>update</code>, <code>delete</code> ใช้กับ record เดียว ส่วน <code>updateMany</code>, <code>deleteMany</code> ใช้กับหลาย records ตามเงื่อนไข</div>
+<h3>1.8 BigInt กับ JSON</h3>
+<p>เอกสารระบุว่า <code>res.json()</code> แปลงค่า JavaScript <code>BigInt</code> เป็น JSON โดยตรงไม่ได้ จึงยกตัวอย่างการตั้ง JSON replacer ใน Express เพื่อแปลง BigInt เป็น String</p>
+<pre><code>app.set("json replacer", (key, value) =>
+  typeof value === "bigint" ? value.toString() : value
+)</code></pre>
+</section>
+
+<section class="chapter" id="jwt">
+<h2>2. JWT-based Authentication</h2>
+<span class="tag">JWT</span><span class="tag">Bearer Token</span><span class="tag">Signature</span><span class="tag">Refresh Token</span>
+<h3>2.1 Authentication คืออะไร</h3>
+<p><b>Authentication</b> คือการตรวจสอบตัวตนว่า “ผู้ใช้เป็นใคร” เช่น ผู้ใช้ส่ง Credentials เพื่อ Login แล้วระบบตรวจสอบก่อนออก Token</p>
+<h3>2.2 JWT คืออะไร</h3>
+<p><b>JSON Web Token (JWT)</b> เป็นมาตรฐานเปิด RFC 7519 ใช้ส่งข้อมูลระหว่าง parties ในรูปแบบ JSON ที่มีขนาดกะทัดรัดและอยู่ในตัวเอง (Compact and Self-contained) ข้อมูลใน Token สามารถตรวจสอบความน่าเชื่อถือได้ด้วย Digital Signature</p>
+<ul><li>สามารถลงลายเซ็นด้วย Secret ผ่าน HMAC หรือใช้คู่กุญแจ Public / Private ผ่าน RSA หรือ ECDSA</li><li>เอกสารเน้น Signed Token ไม่ได้เน้น Encrypted Token</li><li>Signed Token ตรวจสอบความถูกต้องและการไม่ถูกแก้ไขของ Claims ได้</li><li>Encrypted Token มีจุดประสงค์ซ่อนข้อมูลจากผู้อื่น</li></ul>
+<table><tr><th>Signing</th><th>Encryption</th></tr><tr><td>เน้น Integrity และตรวจสอบ Authenticity / ความสอดคล้องของข้อมูล</td><td>เน้น Confidentiality ทำให้ข้อมูลถูกซ่อน</td></tr></table>
+<div class="warn"><b>จำให้แม่น:</b> การ Sign ไม่ได้แปลว่า Payload ถูกซ่อนหรือเป็นความลับ ผู้ที่ได้ Token อาจอ่าน Payload ได้ จึงไม่ควรใส่รหัสผ่านหรือข้อมูลลับลงใน Claims</div>
+<h3>2.3 โครงสร้าง JWT มี 3 ส่วน</h3>
+<pre><code>HEADER.PAYLOAD.SIGNATURE</code></pre>
+<table><tr><th>ส่วน</th><th>หน้าที่</th></tr>
+<tr><td><b>Header</b></td><td>ระบุชนิด Token (JWT) และ Algorithm ที่ใช้ลงลายเซ็น เช่น HS256 หรือ RSA</td></tr>
+<tr><td><b>Payload</b></td><td>เก็บ Claims หรือข้อมูลเกี่ยวกับ Entity เช่น ผู้ใช้ และข้อมูลเพิ่มเติม</td></tr>
+<tr><td><b>Signature</b></td><td>ใช้ตรวจว่า Message ถูกเปลี่ยนแปลงระหว่างทางหรือไม่ และในกรณี Private Key ใช้ยืนยันผู้ลงลายเซ็น</td></tr></table>
+<h3>2.4 Registered Claims ที่ต้องจำ</h3>
+<table><tr><th>Claim</th><th>ชื่อเต็ม</th><th>ความหมาย</th></tr>
+<tr><td><code>iss</code></td><td>Issuer</td><td>ผู้ออก Token</td></tr>
+<tr><td><code>sub</code></td><td>Subject</td><td>ตัวตน / Subject ที่ Token กล่าวถึง</td></tr>
+<tr><td><code>aud</code></td><td>Audience</td><td>ผู้รับหรือระบบเป้าหมายของ Token</td></tr>
+<tr><td><code>exp</code></td><td>Expiration</td><td>เวลาหมดอายุ</td></tr>
+<tr><td><code>nbf</code></td><td>Not Before</td><td>ยังไม่ให้ใช้ก่อนเวลานี้</td></tr>
+<tr><td><code>iat</code></td><td>Issued At</td><td>เวลาที่ออก Token</td></tr>
+<tr><td><code>jti</code></td><td>JWT ID</td><td>รหัสประจำ Token</td></tr></table>
+<p>นอกจาก Registered Claims ยังสามารถเพิ่ม Custom Claims ได้ตามต้องการ</p>
+<h3>2.5 HS256 กับ RS256</h3>
+<table><tr><th>Algorithm</th><th>กุญแจ</th><th>แนวคิด</th></tr>
+<tr><td><b>HS256</b></td><td>Secret Key เดียวกัน</td><td>ใช้ HMAC-SHA ในการ Sign และ Verify โดยผู้เกี่ยวข้องต้องใช้ Secret เดียวกัน</td></tr>
+<tr><td><b>RS256</b></td><td>Private Key + Public Key</td><td>ผู้ถือ Private Key ใช้ Sign และฝั่งตรวจสอบใช้ Public Key Verify</td></tr></table>
+<h3>2.6 JWT ทำงานอย่างไร</h3>
+<ol><li>ผู้ใช้ Login ด้วย Credentials</li><li>ระบบตรวจสอบข้อมูลเข้าสู่ระบบสำเร็จแล้วส่ง JWT กลับ</li><li>เมื่อเรียก Protected Route ให้ Client ส่ง Token ใน HTTP Header</li><li>รูปแบบมาตรฐานที่เอกสารยกตัวอย่างคือ <code>Authorization: Bearer &lt;token&gt;</code></li><li>API ตรวจ Signature และ Claims ก่อนให้เข้าถึง Resource</li></ol>
+<h3>2.7 Token Lifecycle</h3>
+<table><tr><th>ขั้นตอน</th><th>ความหมาย</th></tr>
+<tr><td>Issue</td><td>สร้าง Token หลัง Login สำเร็จ</td></tr>
+<tr><td>Validate</td><td>ตรวจ Token ในแต่ละ Request</td></tr>
+<tr><td>Renew</td><td>ใช้ Refresh Token เพื่อออก Access Token ใหม่</td></tr>
+<tr><td>Revoke</td><td>ทำให้ Token ใช้ไม่ได้ เช่น Logout หรือพบว่าถูก Compromise</td></tr></table>
+<h3>2.8 Refresh Token Flow</h3>
+<p>เมื่อ Access Token หมดอายุ Client เรียก API แล้วได้รับ 401 จากนั้นส่ง Refresh Token ไปขอ Access Token ใหม่ ระบบตรวจ Refresh Token และเงื่อนไข Session แล้วส่ง Access Token ใหม่ (และอาจมี Refresh Token ใหม่ตาม Flow ในภาพ) จากนั้น Client เรียก API อีกครั้งด้วย Access Token ใหม่</p>
+<h3>2.9 Middleware ตรวจ JWT ในเอกสาร</h3>
+<p>ตัวอย่างใช้ <code>jose</code> และ Keycloak โดยอ่าน <code>issuer</code> กับ <code>audience</code> จาก Environment Variables แล้วใช้ JWKS (JSON Web Key Set) สำหรับ Public Keys</p>
+<pre><code>import 'dotenv/config'
+import { createRemoteJWKSet, jwtVerify, errors } from 'jose'
+
+const issuer = process.env.KEYCLOAK_ISSUER
+const audience = process.env.KEYCLOAK_API_AUDIENCE
+
+if (!issuer || !audience) {
+  throw new Error('Set KEYCLOAK_ISSUER and KEYCLOAK_API_AUDIENCE in .env')
+}
+
+const publicKeyUrl = new URL(
+  `${issuer}/protocol/openid-connect/certs`
+)
+
+// สร้างครั้งเดียวไว้นอก Middleware เพื่อใช้ Cache ร่วมกัน
+const publicKeys = createRemoteJWKSet(publicKeyUrl)</code></pre>
+<p>แนวคิดการ Cache: Request แรกอาจต้องดึง Public Keys จาก Keycloak แล้ว Cache ไว้ Request ถัดไปใช้ Key ที่ Cache แล้ว และเลือก Key ให้ตรงกับ <code>kid</code> ใน JWT Header</p>
+<details><summary>ตัวอย่างตรวจ Authorization Header และ Verify Token</summary>
+<pre><code>export async function authenticate(req, res, next) {
+  const header = req.get('Authorization')
+
+  if (!header) {
+    res.set('WWW-Authenticate', 'Bearer')
+    return res.status(401).json({
+      message: 'Authorization header is required'
+    })
+  }
+
+  const parts = header.trim().split(' ').filter(Boolean)
+
+  if (parts.length !== 2 ||
+      parts[0].toLowerCase() !== 'bearer') {
+    res.set('WWW-Authenticate', 'Bearer error="invalid_token"')
+    return res.status(401).json({
+      message: 'Use Authorization: Bearer <access_token>'
+    })
+  }
+
+  const token = parts[1]
+
+  try {
+    const { payload } = await jwtVerify(token, publicKeys, {
+      issuer,
+      audience,
+      algorithms: ['RS256'],
+      requiredClaims: ['sub', 'exp', 'iat'],
+      clockTolerance: 5
+    })
+
+    if (payload.typ !== 'Bearer') {
+      res.set('WWW-Authenticate', 'Bearer error="invalid_token"')
+      return res.status(401).json({
+        message: 'An access token is required'
+      })
+    }
+
+    req.user = payload
+    next()
+  } catch (error) {
+    // เอกสารแยกกรณีปัญหา JWKS/Key service ออกจาก Token ไม่ถูกต้อง
+    if (error instanceof errors.JWKSTimeout ||
+        !(error instanceof errors.JOSEError) ||
+        error.code === 'ERR_JWKS_INVALID' ||
+        error.code === 'ERR_JWK_INVALID') {
+      return res.status(503).json({
+        message: 'Unable to obtain verification keys'
+      })
+    }
+
+    res.set('WWW-Authenticate', 'Bearer error="invalid_token"')
+    return res.status(401).json({
+      message: 'Invalid or expired access token'
+    })
+  }
+}</code></pre>
+</details>
+<div class="exam"><b>จุดออกสอบ:</b> ถ้าไม่มี Header / Token ไม่ถูกต้อง / Token หมดอายุ → ตัวอย่างในเอกสารตอบ 401; ถ้าระบบดึง Verification Keys ไม่ได้ → ตัวอย่างตอบ 503; เมื่อ Verify สำเร็จจึงเก็บ Claims ไว้ใน <code>req.user</code> และ <code>next()</code></div>
+</section>
+
+<section class="chapter" id="authorization">
+<h2>3. Authorization และ Role-Based Access</h2>
+<span class="tag">RBAC</span><span class="tag">PBAC</span><span class="tag">ABAC</span>
+<h3>3.1 Authentication vs Authorization</h3>
+<table><tr><th>Authentication</th><th>Authorization</th></tr><tr><td>ตรวจว่า “คุณคือใคร?”</td><td>ตรวจว่า “คุณมีสิทธิ์ทำอะไร?”</td></tr><tr><td>มาก่อน Authorization</td><td>ทำหลัง Authentication</td></tr><tr><td>ตัวอย่าง: ตรวจ JWT</td><td>ตัวอย่าง: ตรวจ role ก่อนเข้า Admin route</td></tr></table>
+<h3>3.2 รูปแบบ Authorization</h3>
+<table><tr><th>รูปแบบ</th><th>หลักการ</th><th>ตัวอย่าง</th></tr>
+<tr><td><b>RBAC</b><br>Role-Based Access Control</td><td>กำหนด Role ให้ User แล้วให้สิทธิ์ตาม Role</td><td>admin, user, editor</td></tr>
+<tr><td><b>PBAC</b><br>Permission-Based Access Control</td><td>กำหนด Permission แบบละเอียด</td><td><code>book:create</code>, <code>book:delete</code>, <code>order:view</code></td></tr>
+<tr><td><b>ABAC</b><br>Attribute-Based Access Control</td><td>ใช้ Attribute ของ User, Resource และ Environment ตาม Policy</td><td>อนุญาตเมื่อแผนกผู้ใช้เป็น Finance, Resource เป็น Invoice และเวลายังไม่ถึง 18:00</td></tr></table>
+<h3>3.3 authorize Middleware</h3>
+<p>ตัวอย่างในเอกสารรับ Role ที่อนุญาตเป็น Parameter แบบ Rest Parameter แล้วตรวจ Role ของผู้ใช้จาก <code>req.user.realm_access?.roles</code> หากไม่มีผู้ใช้ที่ผ่าน Authentication ให้ตอบ 401 หากไม่มี Role ที่อนุญาตให้ตอบ 403</p>
+<pre><code>export function authorize(...allowedRoles) {
+  return function (req, res, next) {
+    if (!req.user) {
+      return res.status(401).json({
+        message: 'Authentication is required'
+      })
+    }
+
+    const userRoles = req.user.realm_access?.roles ?? []
+
+    const hasPermission = allowedRoles.some(role =>
+      userRoles.includes(role)
+    )
+
+    if (!hasPermission) {
+      return res.status(403).json({
+        message: 'You do not have permission'
+      })
+    }
+
+    next()
+  }
+}</code></pre>
+<p><code>some()</code> หมายถึงตรวจว่ามีอย่างน้อยหนึ่ง Role ที่ตรงกับรายการที่อนุญาตหรือไม่</p>
+<h3>3.4 การนำ Middleware ไปใช้กับ Route</h3>
+<pre><code>// ต้องเป็น student หรือ teacher
+app.get(
+  '/courses',
+  authenticate,
+  authorize('student', 'teacher'),
+  (req, res) => {
+    res.json({ courses: ['Node.js', 'Express'] })
+  }
+)
+
+// ต้องเป็น admin
+app.get(
+  '/admin/report',
+  authenticate,
+  authorize('admin'),
+  (req, res) => {
+    res.json({ message: 'Administrative report' })
+  }
+)</code></pre>
+<div class="exam"><b>จำลำดับ:</b> <code>authenticate</code> ต้องทำก่อน <code>authorize</code> เพราะ Authorization ต้องใช้ข้อมูลผู้ใช้ที่ผ่านการตรวจสอบแล้ว</div>
+</section>
+
+<section class="chapter" id="validation">
+<h2>4. Input Validation ด้วย Zod</h2>
+<span class="tag">Validation</span><span class="tag">Zod</span><span class="tag">Middleware</span>
+<h3>4.1 Input Validation คืออะไร</h3>
+<p>การตรวจสอบว่าข้อมูลที่ส่งเข้ามายัง API ถูกต้องตามข้อกำหนดหรือไม่ เช่น มี Required Fields ครบหรือไม่ รูปแบบถูกต้องหรือไม่ และค่าอยู่ในช่วงที่กำหนดหรือไม่</p>
+<ul><li>ตรวจ Required Fields</li><li>ตรวจ Format เช่น Email, IP Address, Phone Number</li><li>ตรวจ Range เช่น อายุ หรือช่วงวันที่</li><li>ป้องกันข้อมูลไม่ถูกต้องหรือเป็นอันตราย และรักษา Data Constraint</li></ul>
+<h3>4.2 ทำไมต้อง Validate</h3>
+<ul><li>ป้องกัน Application Errors</li><li>เพิ่มความปลอดภัยและช่วยหลีกเลี่ยง Injection Attacks</li><li>เพิ่มความน่าเชื่อถือของ API</li><li>แสดง Error Message ที่เข้าใจได้</li><li>รักษาความถูกต้องของข้อมูลใน Database (Database Integrity)</li></ul>
+<div class="warn"><b>สำคัญ:</b> TypeScript Types ไม่ได้ตรวจข้อมูลจากผู้ใช้ใน Runtime และ Prisma Schema ไม่ได้แทนการตรวจ Request Input ทั้งหมด เพราะ <code>req.body</code>, <code>req.query</code>, <code>req.params</code> เป็นข้อมูลที่ไม่น่าเชื่อถือ</div>
+<h3>4.3 ถ้าไม่ Validate จะเกิดอะไรขึ้น</h3>
+<ol><li>อาจเกิด Prisma Validation Error และตอบ 500 ที่ไม่เหมาะสมกับผู้ใช้</li><li>มีเงื่อนไข <code>if</code> ตรวจข้อมูลกระจายอยู่ใน Controller</li><li>ข้อมูลผิด เช่น String ว่าง Email ไม่ถูกต้อง หรืออายุติดลบ หลุดเข้า Database</li><li>ค่า <code>req.query.page</code> เป็น String เช่น <code>"1"</code> แต่ Prisma <code>skip</code> / <code>take</code> ต้องการ Number</li></ol>
+<h3>4.4 Request Lifecycle</h3>
+<pre><code>Request
+  ↓
+Middleware (Authentication, Validation, ...)
+  ↓
+Controller
+  ↓
+Service / Repository
+  ↓
+Database
+  ↓
+Response</code></pre>
+<p>Validation ควรทำที่ขอบเขตของระบบ (Boundary) ก่อน Controller หรือ Prisma เพื่อปฏิเสธข้อมูลที่ผิดตั้งแต่ต้น</p>
+<h3>4.5 เครื่องมือ Validation ในเอกสาร</h3>
+<table><tr><th>Library</th><th>ลักษณะเด่นตามเอกสาร</th></tr>
+<tr><td><b>Joi</b></td><td>Schema-based, declarative validation จาก Hapi team</td></tr>
+<tr><td><b>express-validator</b></td><td>Middleware-based ใช้ validator.js และทำงานร่วมกับ Express Routes</td></tr>
+<tr><td><b>Yup</b></td><td>Schema-based ได้แรงบันดาลใจจาก Joi ใช้กับ Front-end เช่น React / Formik</td></tr>
+<tr><td><b>Zod</b></td><td>Schema-based, TypeScript native, Runtime Validation และ Type Inference</td></tr>
+<tr><td><b>Valibot</b></td><td>คล้าย Zod และมีขนาดเบา</td></tr></table>
+<p>แม้ Unit Objectives ระบุ Joi แต่เนื้อหาหลักของเอกสารนี้อธิบายตัวอย่างด้วย <b>Zod</b></p>
+<h3>4.6 วิธีใช้ Zod</h3>
+<ol><li>Define Schema — กำหนดรูปแบบข้อมูลที่อนุญาต</li><li>Parse / Validate — ตรวจข้อมูลที่รับเข้ามา</li><li>Infer Type — ใน TypeScript สามารถสร้าง Type จาก Schema ได้</li></ol>
+<pre><code>import { z } from 'zod'
+
+const emailSchema = z.string().email()
+
+emailSchema.parse('test@example.com') // ผ่าน
+emailSchema.parse('not-an-email')     // ไม่ผ่าน</code></pre>
+<h3>4.7 parse() vs safeParse()</h3>
+<table><tr><th><code>parse(data)</code></th><th><code>safeParse(data)</code></th></tr><tr><td>ถ้า Validate ไม่ผ่านจะ Throw Error</td><td>ไม่ Throw Error จากผล Validation</td></tr><tr><td>เหมาะกับการใช้ร่วมกับ try / catch</td><td>คืน Object ที่มี success และ data หรือ error</td></tr></table>
+<pre><code>const result = schema.safeParse(input)
+
+if (result.success) {
+  // ใช้ข้อมูลที่ผ่านการ parse แล้ว
+  console.log(result.data)
+} else {
+  // อ่านรายละเอียดปัญหา
+  console.log(result.error.issues)
+}</code></pre>
+<h3>4.8 Parsed Output สำคัญอย่างไร</h3>
+<p>Zod สามารถปรับข้อมูลขณะ Parse ได้ เช่น <code>trim()</code> ตัดช่องว่างหัวท้าย จากตัวอย่างในเอกสาร Input <code>'    Workbook   '</code> กลายเป็น Output <code>'Workbook'</code> ดังนั้นควรใช้ <code>result.data</code> ซึ่งเป็นข้อมูลที่ผ่านการตรวจและแปลงแล้ว</p>
+<h3>4.9 สร้าง Reusable Schema</h3>
+<pre><code>import { z } from 'zod'
+
+export const createUserSchema = z.object({
+  email: z.string().email('Invalid email format'),
+  name: z.string().min(2, 'Name must be at least 2 characters'),
+  age: z.number().int().positive().optional(),
+  role: z.enum(['USER', 'ADMIN']).default('USER')
+})
+
+// TypeScript: สร้าง Type จาก Schema
+export type CreateUserInput = z.infer&lt;typeof createUserSchema&gt;</code></pre>
+<p>ข้อดีคือใช้ Schema เป็นแหล่งกำหนดข้อมูล แล้ว Infer Type ได้ ไม่ต้องเขียน Interface ซ้ำเอง</p>
+<h3>4.10 z.object() vs z.strictObject()</h3>
+<table><tr><th><code>z.object()</code></th><th><code>z.strictObject()</code></th></tr><tr><td>ตรวจฟิลด์ที่ประกาศ และตัด Unknown Fields ออกจาก Parsed Output</td><td>ตรวจฟิลด์ที่ประกาศและ Reject Unknown Fields ทำให้ Validation ไม่ผ่าน</td></tr></table>
+<p>ตัวอย่าง: Schema มีแค่ <code>{ name: z.string() }</code> แต่ Request ส่ง <code>{ name: "Samsung", isAdmin: true }</code> — <code>z.object()</code> จะได้ Parsed Output ที่เหลือเฉพาะ name ส่วน <code>z.strictObject()</code> จะ Reject เพราะมี <code>isAdmin</code> ที่ไม่ได้ประกาศ</p>
+<h3>4.11 Built-in Validators และ Modifiers</h3>
+<table><tr><th>ชนิด</th><th>คำสั่ง</th><th>ความหมาย</th></tr>
+<tr><td>String</td><td><code>z.string().min(3).max(50)</code></td><td>ความยาวอย่างน้อย 3 และไม่เกิน 50</td></tr>
+<tr><td>String</td><td><code>.email()</code> / <code>.url()</code> / <code>.uuid()</code></td><td>ตรวจรูปแบบ Email / URL / UUID</td></tr>
+<tr><td>String</td><td><code>.trim()</code></td><td>ตัดช่องว่างหัวท้าย</td></tr>
+<tr><td>String</td><td><code>.toLowerCase()</code></td><td>แปลงเป็นตัวพิมพ์เล็ก</td></tr>
+<tr><td>Number</td><td><code>z.number().int().positive()</code></td><td>จำนวนเต็มและเป็นบวก</td></tr>
+<tr><td>Number</td><td><code>z.number().min(0).max(100)</code></td><td>อยู่ระหว่าง 0–100</td></tr></table>
+<h3>4.12 optional / nullable / nullish</h3>
+<table><tr><th>Modifier</th><th>ค่าที่อนุญาต</th><th>จำแบบสั้น</th></tr>
+<tr><td><code>optional()</code></td><td>String หรือ undefined</td><td>ไม่ส่งฟิลด์ก็ได้</td></tr>
+<tr><td><code>nullable()</code></td><td>String หรือ null</td><td>ส่ง null ได้</td></tr>
+<tr><td><code>nullish()</code></td><td>String, null หรือ undefined</td><td>ไม่ส่งหรือส่ง null ก็ได้</td></tr></table>
+<div class="exam"><b>ข้อสอบชอบถาม:</b> Prisma <code>String?</code> หมายถึงฟิลด์รับ null ได้ จึงสัมพันธ์กับ Zod <code>nullable()</code> ส่วน <code>optional()</code> คืออนุญาตให้ไม่ส่งฟิลด์มา</div>
+<h3>4.13 z.coerce สำหรับ Params และ Query</h3>
+<p>Express ส่ง <code>req.params.id</code> และ <code>req.query.limit</code> มาเป็น String เช่น <code>"42"</code> แต่ Prisma ต้องใช้ Number ใน <code>where.id</code> หรือ <code>take</code> จึงใช้ <code>z.coerce.number()</code> เพื่อแปลงชนิด</p>
+<pre><code>const paginationSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10)
+})
+
+// Input:  { page: "2", limit: "20" }
+// Output: { page: 2, limit: 20 }</code></pre>
+<h3>4.14 .refine() สำหรับ Custom Validation</h3>
+<p>ใช้เพิ่มกฎที่ Built-in Validator ตรวจไม่ได้โดยตรง โดย Return true เมื่อผ่าน และ false เมื่อไม่ผ่าน</p>
+<pre><code>const promotion = z.strictObject({
+  start: z.iso.datetime(),
+  end: z.iso.datetime()
+}).refine(
+  value => Date.parse(value.end) > Date.parse(value.start),
+  {
+    path: ['end'],
+    message: 'End must follow start'
+  }
+)</code></pre>
+<h3>4.15 Validation Middleware</h3>
+<p>แนวทางในเอกสารคือรวม Schema ของ <code>body</code>, <code>params</code> และ <code>query</code> ไว้ตรวจใน Middleware เดียว แล้วเก็บผลที่ผ่านการ Parse ไว้ใน <code>res.locals.input</code> เพื่อแยกจาก Raw Request</p>
+<pre><code>export const validate = locations => async (req, res, next) => {
+  const schema = z.object(locations)
+
+  const result = await schema.safeParseAsync({
+    body: req.body,
+    params: req.params,
+    query: req.query
+  })
+
+  if (!result.success) {
+    return res.status(422).json({
+      error: {
+        code: 'VALIDATION_FAILED',
+        issues: result.error.issues.map(i => ({
+          path: i.path.join('.'),
+          code: i.code,
+          message: i.message
+        }))
+      }
+    })
+  }
+
+  res.locals.input = result.data
+  next()
+}</code></pre>
+<p>ตัวอย่างการนำไปใช้กับ Route:</p>
+<pre><code>router.post(
+  '/',
+  validate({ body: productCreateSchema }),
+  async (req, res) => {
+    const object = res.locals.input.body
+    // นำ object ไปทำงานต่อ
+  }
+)
+
+router.put(
+  '/:id',
+  validate({
+    params: idParamsSchema,
+    body: productCreateSchema
+  }),
+  async (req, res) => {
+    const id = res.locals.input.params.id
+    const object = res.locals.input.body
+    // นำ id และ object ไปทำงานต่อ
+  }
+)</code></pre>
+<div class="note"><b>หลักปฏิบัติ:</b> Validate ที่ Boundary, ใช้ <code>z.infer</code> ลดการเขียน Type ซ้ำ, ส่งต่อ Parsed Output ไม่ใช่ Raw Input และกำหนด Policy สำหรับ Unknown Keys, ชนิด Number, ความยาว String และ Pagination Limit</div>
+</section>
+
+<section class="chapter" id="filter">
+<h2>5. Prisma Filtering และ Sorting</h2>
+<span class="tag">where</span><span class="tag">orderBy</span><span class="tag">AND / OR / NOT</span>
+<h3>5.1 Filtering คืออะไร</h3>
+<p>Filtering คือการเลือกเฉพาะ Records ที่ตรงกับเงื่อนไข ใช้ <code>where</code> ใน Prisma Client</p>
+<pre><code>const users = await prisma.user.findMany({
+  where: {
+    role: 'ADMIN'
+  }
+})</code></pre>
+<p>ผลลัพธ์คือเฉพาะ User ที่มี Role เป็น ADMIN</p>
+<h3>5.2 Common Filter Operators</h3>
+<table><tr><th>Operator</th><th>ความหมาย</th><th>ตัวอย่างแนวคิด</th></tr>
+<tr><td><code>equals</code></td><td>ตรงกับค่าที่กำหนด</td><td>role เท่ากับ ADMIN</td></tr>
+<tr><td><code>contains</code></td><td>มีข้อความที่ค้นหาอยู่ภายใน</td><td>ชื่อมีคำว่า phone</td></tr>
+<tr><td><code>startsWith</code></td><td>ขึ้นต้นด้วยข้อความ</td><td>ชื่อขึ้นต้นด้วย A</td></tr>
+<tr><td><code>endsWith</code></td><td>ลงท้ายด้วยข้อความ</td><td>Email ลงท้ายด้วยโดเมนที่กำหนด</td></tr>
+<tr><td><code>gt</code></td><td>มากกว่า (Greater Than)</td><td>price &gt; 100</td></tr>
+<tr><td><code>gte</code></td><td>มากกว่าหรือเท่ากับ</td><td>price ≥ 100</td></tr>
+<tr><td><code>lt</code></td><td>น้อยกว่า (Less Than)</td><td>price &lt; 500</td></tr>
+<tr><td><code>lte</code></td><td>น้อยกว่าหรือเท่ากับ</td><td>price ≤ 500</td></tr>
+<tr><td><code>in</code></td><td>ตรงกับค่าใดค่าหนึ่งในรายการ</td><td>role อยู่ใน ADMIN หรือ EDITOR</td></tr></table>
+<pre><code>const products = await prisma.product.findMany({
+  where: {
+    price: { gte: 100, lte: 500 },
+    name: { contains: 'phone' }
+  }
+})</code></pre>
+<h3>5.3 Combining Conditions: AND / OR / NOT</h3>
+<ul><li>หลาย Fields ภายใน <code>where</code> ใช้ AND โดยปริยาย</li><li><code>AND</code> — ต้องตรงทุกเงื่อนไข</li><li><code>OR</code> — ตรงอย่างน้อยหนึ่งเงื่อนไข</li><li><code>NOT</code> — ไม่ตรงกับเงื่อนไขที่ระบุ</li></ul>
+<pre><code>const users = await prisma.user.findMany({
+  where: {
+    OR: [
+      { role: 'ADMIN' },
+      { role: 'EDITOR' }
+    ],
+    NOT: {
+      email: { endsWith: '@example.com' }
+    }
+  }
+})</code></pre>
+<p>ตัวอย่างนี้เลือก Admin หรือ Editor และตัดผู้ใช้ที่ Email ลงท้ายด้วย <code>@example.com</code> ออก</p>
+<h3>5.4 Sorting ด้วย orderBy</h3>
+<p><code>orderBy</code> ใช้กำหนดลำดับผลลัพธ์ โดยตัวอย่างในเอกสารใช้ <code>asc</code> เพื่อเรียงจากน้อยไปมาก</p>
+<pre><code>const products = await prisma.products.findMany({
+  orderBy: {
+    id: 'asc'
+  }
+})</code></pre>
+<p><b>จำ:</b> <code>where</code> = กรองข้อมูล, <code>orderBy</code> = เรียงข้อมูล</p>
+</section>
+
+<section class="chapter" id="pagination">
+<h2>6. Pagination</h2>
+<span class="tag">skip</span><span class="tag">take</span><span class="tag">cursor</span>
+<h3>6.1 Pagination คืออะไร</h3>
+<p>การแบ่งผลลัพธ์จำนวนมากออกเป็นหน้า ๆ แทนการดึงข้อมูลทั้งหมดในครั้งเดียว Prisma รองรับทั้ง Offset Pagination และ Cursor-based Pagination</p>
+<h3>6.2 Offset Pagination</h3>
+<p>ใช้ <code>skip</code> เพื่อข้ามจำนวน Records และ <code>take</code> เพื่อกำหนดจำนวน Records ที่ต้องการดึง</p>
+<pre><code>const results = await prisma.customer.findMany({
+  skip: 3,
+  take: 4
+})</code></pre>
+<p>ตัวอย่างนี้ข้าม 3 Records แรก แล้วคืน Records ลำดับที่ 4–7</p>
+<h3>6.3 สูตรที่ต้องจำ</h3>
+<pre><code>skip = (page - 1) * limit
+take = limit
+
+const data = await prisma.customer.findMany({
+  skip: (page - 1) * limit,
+  take: limit
+})</code></pre>
+<table><tr><th>Page</th><th>Limit</th><th>Skip</th><th>Records ที่ได้</th></tr>
+<tr><td>1</td><td>10</td><td>0</td><td>1–10</td></tr>
+<tr><td>2</td><td>10</td><td>10</td><td>11–20</td></tr>
+<tr><td>3</td><td>10</td><td>20</td><td>21–30</td></tr>
+<tr><td>9</td><td>10</td><td>80</td><td>81–90</td></tr></table>
+<h3>6.4 Cursor-based Pagination</h3>
+<p>เอกสารระบุว่า Prisma รองรับ Cursor-based Pagination และสรุปว่าใช้ <code>cursor + take</code> แต่ไม่ได้ให้ตัวอย่างโค้ดหรืออธิบายขั้นตอนอย่างละเอียดในสไลด์ที่แนบมา</p>
+<div class="note"><b>สำหรับอ่านสอบจากเอกสาร:</b> จำให้ได้ว่า Offset ใช้ <code>skip + take</code> ส่วน Cursor ใช้ <code>cursor + take</code> อย่าสับสนกับสูตร Offset</div>
+<h3>6.5 Pagination ต้องใช้ร่วมกับ Validation</h3>
+<p>ค่า Query String เช่น <code>?page=2&amp;limit=20</code> จะเข้ามาเป็น String จึงควร Validate และ Coerce ให้เป็น Number พร้อมกำหนดค่าต่ำสุด/สูงสุดก่อนนำไปคำนวณ <code>skip</code> และ <code>take</code></p>
+<pre><code>const paginationSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10)
+})</code></pre>
+</section>
+
+<section class="chapter" id="relations">
+<h2>7. Relations: include และ select</h2>
+<span class="tag">Relations</span><span class="tag">include</span><span class="tag">select</span>
+<h3>7.1 include</h3>
+<p>ใช้โหลดข้อมูล Relation ที่เชื่อมโยงกับ Record หลัก เช่น โหลด User พร้อม Posts หรือ Product พร้อม Brand</p>
+<pre><code>const users = await prisma.user.findMany({
+  include: {
+    products: true
+  }
+})</code></pre>
+<p>ผลลัพธ์จะมี Scalar Fields ของ User และ Relation ที่ร้องขอ</p>
+<h3>7.2 select</h3>
+<p>ใช้เลือกเฉพาะ Fields ที่ต้องการส่งกลับ มีประโยชน์ในการลดขนาด Response ทำให้โครงสร้างชัดเจน และช่วยหลีกเลี่ยงการส่งข้อมูลอ่อนไหวที่ไม่จำเป็น</p>
+<pre><code>const products = await prisma.products.findMany({
+  select: {
+    sku: true,
+    name: true,
+    price: true,
+    color: true,
+    brand: {
+      select: {
+        name: true
+      }
+    }
+  }
+})</code></pre>
+<h3>7.3 ตัวอย่าง Service จากเอกสาร</h3>
+<pre><code>import { prisma } from '../configs/prisma-client.js'
+import { AppError } from '../middlewares/error-handler.js'
+
+export async function getObject(id) {
+  const row = await prisma.products.findUnique({
+    include: {
+      brand: {
+        select: {
+          id: true,
+          name: true,
+          countryOfOrigin: true
+        }
+      }
+    },
+    where: { id: id }
+  })
+
+  if (row == null) {
+    throw new AppError(404, 'No product found with id ' + id)
+  }
+
+  return row
+}</code></pre>
+<div class="exam"><b>จำความต่าง:</b> <code>include</code> = ขอข้อมูล Relation เพิ่ม, <code>select</code> = เลือกว่าจะเอาฟิลด์ใดกลับมา</div>
+</section>
+
+<section class="chapter" id="status">
+<h2>8. HTTP Status Codes ที่ปรากฏในเอกสาร</h2>
+<table><tr><th>Status</th><th>ความหมายตามเอกสาร Validation</th></tr>
+<tr><td><b>400</b></td><td>Malformed JSON — รูปแบบ JSON ผิด</td></tr>
+<tr><td><b>401</b></td><td>ไม่มีหรือ Token ไม่ผ่านการตรวจสอบ / ต้อง Authentication</td></tr>
+<tr><td><b>403</b></td><td>ผ่าน Authentication แล้ว แต่ไม่มี Permission / Role ที่อนุญาต</td></tr>
+<tr><td><b>404</b></td><td>ไม่พบ Resource เป้าหมาย</td></tr>
+<tr><td><b>409</b></td><td>ข้อมูลขัดแย้งกับสถานะที่มีอยู่ เช่น SKU ซ้ำ</td></tr>
+<tr><td><b>413</b></td><td>Request Body ใหญ่เกิน Limit ที่ตั้งไว้</td></tr>
+<tr><td><b>415</b></td><td>Media Type ที่ส่งมาไม่รองรับ</td></tr>
+<tr><td><b>422</b></td><td>JSON ถูกต้อง แต่ข้อมูลไม่ผ่าน Validation Contract</td></tr>
+<tr><td><b>500</b></td><td>เกิดข้อผิดพลาดที่ไม่คาดคิด โดยไม่เปิดเผยรายละเอียดภายใน</td></tr>
+<tr><td><b>503</b></td><td>ตัวอย่าง JWT Middleware ใช้เมื่อไม่สามารถดึง Verification Keys ได้</td></tr></table>
+<div class="exam"><b>ข้อสอบแยก 401 กับ 403:</b> 401 = ยังยืนยันตัวตนไม่ได้ / ไม่มีสิทธิ์ในฐานะผู้ใช้ที่ยืนยันแล้ว; 403 = รู้แล้วว่าเป็นใคร แต่ไม่มีสิทธิ์ทำรายการนั้น</div>
+<p>เอกสารระบุด้วยว่าใช้ 400 สำหรับ Schema Validation Failure ก็เป็นนโยบาย API ที่ยอมรับได้ หากกำหนดและใช้ให้สม่ำเสมอ แต่ตัวอย่าง Middleware ในเอกสารใช้ 422</p>
+</section>
+
+<section class="chapter" id="compare">
+<h2>9. ตารางเปรียบเทียบจำสอบ</h2>
+<table><tr><th>คำถาม</th><th>คำตอบที่ควรนึกถึง</th></tr>
+<tr><td>Prisma Client ใช้ทำอะไร?</td><td>ส่ง Query ไปยัง Database ผ่าน Client ที่ Generate จาก Schema</td></tr>
+<tr><td>Migration คืออะไรในชุดนี้?</td><td>ระบบจัดการการเปลี่ยนแปลงโครงสร้างฐานข้อมูล</td></tr>
+<tr><td>Prisma Studio คืออะไร?</td><td>GUI ดูและแก้ไขข้อมูล</td></tr>
+<tr><td>สร้าง 1 Record?</td><td><code>create()</code></td></tr>
+<tr><td>อ่าน 1 Record ด้วย Unique Field?</td><td><code>findUnique()</code></td></tr>
+<tr><td>อ่าน Record แรกที่ตรงเงื่อนไข?</td><td><code>findFirst()</code></td></tr>
+<tr><td>อ่านหลาย Records?</td><td><code>findMany()</code></td></tr>
+<tr><td>แก้ไขหลาย Records?</td><td><code>updateMany()</code></td></tr>
+<tr><td>มีแล้วแก้ ไม่มีสร้าง?</td><td><code>upsert()</code></td></tr>
+<tr><td>JWT 3 ส่วน?</td><td>Header.Payload.Signature</td></tr>
+<tr><td>JWT ใช้ทำอะไร?</td><td>ส่ง Claims ที่ตรวจสอบความถูกต้องได้ด้วย Signature</td></tr>
+<tr><td>Signing vs Encryption?</td><td>Integrity vs Confidentiality</td></tr>
+<tr><td>HS256 ใช้ Key แบบใด?</td><td>Secret Key</td></tr>
+<tr><td>RS256 ใช้ Key แบบใด?</td><td>Private Key สำหรับ Sign และ Public Key สำหรับ Verify</td></tr>
+<tr><td>Bearer Token ส่งที่ใด?</td><td><code>Authorization</code> Header</td></tr>
+<tr><td>Authentication?</td><td>คุณคือใคร?</td></tr>
+<tr><td>Authorization?</td><td>คุณทำอะไรได้?</td></tr>
+<tr><td>ตรวจ Role?</td><td>RBAC / authorize Middleware</td></tr>
+<tr><td>Zod parse?</td><td>ไม่ผ่านแล้ว Throw Error</td></tr>
+<tr><td>Zod safeParse?</td><td>คืน success / data หรือ error</td></tr>
+<tr><td>ตัดช่องว่าง?</td><td><code>trim()</code></td></tr>
+<tr><td>แปลง Query String เป็น Number?</td><td><code>z.coerce.number()</code></td></tr>
+<tr><td>กฎตรวจแบบกำหนดเอง?</td><td><code>refine()</code></td></tr>
+<tr><td>กรองข้อมูล?</td><td><code>where</code></td></tr>
+<tr><td>เรียงข้อมูล?</td><td><code>orderBy</code></td></tr>
+<tr><td>Offset Pagination?</td><td><code>skip + take</code></td></tr>
+<tr><td>Cursor Pagination?</td><td><code>cursor + take</code></td></tr>
+<tr><td>โหลด Relation?</td><td><code>include</code></td></tr>
+<tr><td>เลือกเฉพาะบาง Field?</td><td><code>select</code></td></tr></table>
+</section>
+
+<section class="chapter" id="practice">
+<h2>10. แนวคิดสำหรับภาคปฏิบัติ</h2>
+<p>ลองอ่านโจทย์แล้วระบุเครื่องมือที่ควรใช้ให้ถูกก่อนลงมือเขียน</p>
+<table><tr><th>โจทย์</th><th>แนวทาง</th></tr>
+<tr><td>สร้างสินค้าใหม่จาก Request Body</td><td>ตรวจ Body ด้วย Zod → ใช้ <code>prisma.product.create({ data })</code></td></tr>
+<tr><td>ดึงสินค้าตาม ID</td><td>Validate <code>params.id</code> ให้เป็น Number → <code>findUnique({ where: { id } })</code> → ไม่พบให้จัดการ 404</td></tr>
+<tr><td>ค้นหาสินค้าตามชื่อ</td><td>ใช้ <code>where: { name: { contains: keyword } }</code></td></tr>
+<tr><td>ค้นหาราคาต่ำสุดและสูงสุด</td><td>ใช้ <code>gte</code> และ <code>lte</code> ใน <code>where</code></td></tr>
+<tr><td>กรองหลาย Role</td><td>ใช้ <code>OR</code> พร้อม Array ของเงื่อนไข</td></tr>
+<tr><td>เรียงตาม ID</td><td>ใช้ <code>orderBy: { id: 'asc' }</code></td></tr>
+<tr><td>แสดงหน้าที่ 3 หน้าละ 10 รายการ</td><td><code>skip = (3 - 1) * 10 = 20</code>, <code>take = 10</code></td></tr>
+<tr><td>ต้องแสดงชื่อ Brand ของ Product</td><td>ใช้ <code>include</code> หรือ Nested <code>select</code> ตามข้อมูลที่ต้องการ</td></tr>
+<tr><td>ป้องกันคนไม่มี Token</td><td>วาง <code>authenticate</code> ก่อน Route Handler</td></tr>
+<tr><td>เฉพาะ Admin เข้า Route</td><td><code>authenticate</code> ก่อน แล้ว <code>authorize('admin')</code></td></tr></table>
+<h3>ลำดับลงมือทำโจทย์ Backend</h3>
+<ol><li>อ่าน Route และแยก Input ว่ามาจาก <code>body</code>, <code>params</code> หรือ <code>query</code></li><li>กำหนด Validation Schema ให้ชนิดและเงื่อนไขตรงโจทย์</li><li>ติดตั้ง Validation Middleware ใน Route</li><li>หากเป็น Protected Route ให้วาง Authentication และ Authorization ตามลำดับ</li><li>นำ Parsed Input ไปสร้าง Prisma Query</li><li>จัดการกรณีไม่พบข้อมูลและ Error Status ให้เหมาะสม</li><li>ทดสอบทั้งกรณีข้อมูลถูกต้องและไม่ถูกต้อง</li></ol>
+</section>
+
+<section class="quick" id="lastminute">
+<h2>11. โน้ต 10 นาทีก่อนเข้าห้องสอบ</h2>
+<div class="exam">
+<b>Prisma:</b> Schema → Generate Client → Query. CRUD: create / findUnique / findFirst / findMany / update / updateMany / upsert / delete / deleteMany.
+</div>
+<div class="exam">
+<b>JWT:</b> Header.Payload.Signature. Claims อยู่ใน Payload. Signing = Integrity, Encryption = Confidentiality. HS256 = Secret, RS256 = Private/Public. ส่ง Token ด้วย <code>Authorization: Bearer token</code>.
+</div>
+<div class="exam">
+<b>Auth:</b> Authentication = Who are you? Authorization = What can you do? <code>authenticate</code> ต้องมาก่อน <code>authorize</code>. 401 = ยังไม่ผ่านตัวตน, 403 = ไม่มีสิทธิ์.
+</div>
+<div class="exam">
+<b>Zod:</b> <code>parse</code> โยน Error, <code>safeParse</code> คืนผลลัพธ์. <code>optional</code> = undefined ได้, <code>nullable</code> = null ได้, <code>trim</code> ตัดช่องว่าง, <code>coerce</code> แปลงชนิด, <code>refine</code> กฎพิเศษ.
+</div>
+<div class="exam">
+<b>Prisma Query:</b> <code>where</code> กรอง, <code>orderBy</code> เรียง, <code>skip</code> ข้าม, <code>take</code> จำนวนที่เอา, <code>include</code> โหลด Relation, <code>select</code> เลือก Field.
+</div>
+<div class="exam">
+<b>Pagination:</b> Offset → <code>skip = (page - 1) * limit</code>, <code>take = limit</code>. Cursor → <code>cursor + take</code>.
+</div>
+<h3>เช็กตัวเองก่อนสอบ</h3>
+<ul>
+<li>อธิบายความต่างของ findUnique, findFirst และ findMany ได้</li>
+<li>คำนวณ skip จาก page และ limit ได้โดยไม่ต้องเปิดสูตร</li>
+<li>แยก where, orderBy, include และ select ได้</li>
+<li>จำ JWT 3 ส่วนและ Registered Claims สำคัญได้</li>
+<li>อธิบาย HS256 กับ RS256 ได้</li>
+<li>แยก Authentication / Authorization และ 401 / 403 ได้</li>
+<li>เขียน safeParse และอ่าน result.success ได้</li>
+<li>อธิบาย optional / nullable / nullish ได้</li>
+<li>รู้ว่าทำไม Query Params ต้อง coerce เป็น Number</li>
+<li>วาง Middleware ตามลำดับได้</li>
+</ul>
+</section>
+
+<section class="chapter" id="glossary">
+<h2>12. ศัพท์เทคนิคที่ควรรู้</h2>
+<table><tr><th>ศัพท์</th><th>ความหมายภาษาไทย</th></tr>
+<tr><td>ORM</td><td>เครื่องมือเชื่อมแนวคิด Object กับ Relational Database</td></tr>
+<tr><td>Schema</td><td>โครงสร้างหรือข้อกำหนดของข้อมูล</td></tr>
+<tr><td>Model</td><td>ตัวแทนโครงสร้างข้อมูล เช่น Table</td></tr>
+<tr><td>Migration</td><td>การจัดการการเปลี่ยนแปลงโครงสร้างฐานข้อมูล</td></tr>
+<tr><td>Introspection</td><td>การอ่านโครงสร้างจากฐานข้อมูลที่มีอยู่</td></tr>
+<tr><td>CRUD</td><td>Create, Read, Update, Delete</td></tr>
+<tr><td>Layered System</td><td>การออกแบบระบบแบ่งเป็นชั้นตามหน้าที่</td></tr>
+<tr><td>JWT</td><td>JSON Web Token</td></tr>
+<tr><td>Claim</td><td>ข้อมูลหรือข้อความอ้างสิทธิ์ภายใน Payload</td></tr>
+<tr><td>Signature</td><td>ลายเซ็นดิจิทัลที่ใช้ตรวจความถูกต้อง</td></tr>
+<tr><td>Issuer / Audience</td><td>ผู้ออก Token / ผู้รับ Token</td></tr>
+<tr><td>Bearer Token</td><td>Token ที่ส่งผ่าน Authorization Header</td></tr>
+<tr><td>JWKS</td><td>ชุด Public Keys ในรูปแบบ JSON สำหรับตรวจ Token</td></tr>
+<tr><td>Middleware</td><td>ฟังก์ชันที่ทำงานระหว่าง Request กับ Route Handler</td></tr>
+<tr><td>Validation</td><td>การตรวจว่าข้อมูลตรงตามข้อกำหนด</td></tr>
+<tr><td>Coerce</td><td>แปลงค่าที่รับมาให้เป็นชนิดที่ต้องการ</td></tr>
+<tr><td>Refine</td><td>เพิ่มกฎ Validation แบบกำหนดเอง</td></tr>
+<tr><td>Pagination</td><td>การแบ่งผลลัพธ์เป็นหน้า</td></tr>
+<tr><td>Offset</td><td>จำนวนรายการที่ข้ามไปก่อนเริ่มดึงข้อมูล</td></tr>
+<tr><td>Cursor</td><td>ค่าที่ใช้อ้างอิงตำแหน่งเพื่อดึงข้อมูลต่อ</td></tr>
+<tr><td>Relation</td><td>ความสัมพันธ์ระหว่าง Models</td></tr>
+<tr><td>Integrity</td><td>ความถูกต้องและไม่ถูกแก้ไขของข้อมูล</td></tr>
+<tr><td>Confidentiality</td><td>การรักษาความลับของข้อมูล</td></tr>
+</table>
+</section>
+<footer>จัดทำจากเอกสารประกอบการเรียน INT 161 ที่แนบมา · ใช้ทบทวนและฝึกทำโจทย์ ไม่ใช่เฉลยข้อสอบจริง</footer>
+</main></div>
+</body></html>
